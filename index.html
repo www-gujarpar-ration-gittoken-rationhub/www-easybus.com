@@ -3,14 +3,14 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>EasyBus — Cartoon School Bus Tracker</title>
+  <title>EasyBus — 3D Cartoon Bus Tracker</title>
 
-  <!-- Cartoon + Clean Fonts -->
+  <!-- Shantell Sans Font -->
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Noto+Sans+Devanagari:wght@500;600;700&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Shantell+Sans:ital,wght@0,300..800;1,300..800&display=swap" rel="stylesheet">
 
-  <!-- Leaflet Map (Modal / Drawer ke liye) -->
+  <!-- Leaflet Map -->
   <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
   <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
 
@@ -19,596 +19,643 @@
 
   <style>
     :root {
-      --bg-cream: #FFFDF7;
-      --card-white: #FFFFFF;
-      --ink: #1E293B;
-      --yellow-main: #FACC15;
-      --yellow-soft: #FEF08A;
-      --sky-main: #BAE6FD;
-      --sky-deep: #7DD3FC;
-      --mint-soft: #DCFCE7;
-      --coral-soft: #FEE2E2;
-      --border: 3px solid var(--ink);
-      --shadow: 4px 4px 0px var(--ink);
-      --shadow-sm: 2.5px 2.5px 0px var(--ink);
+      --blue-bg-top: #7DD3FC;
+      --blue-bg-mid: #38BDF8;
+      --blue-bg-bot: #0284C7;
+      --ink-black: #0B1120;
+      --ink-muted: #1E293B;
+      --joy-gold: #FDE047;
+      --joy-sun: #FACC15;
+      --joy-mint: #6EE7B7;
+      --joy-coral: #FDA4AF;
+      --glass-bg: rgba(255, 255, 255, 0.34);
+      --glass-bg-strong: rgba(255, 255, 255, 0.48);
+      --glass-border: rgba(255, 255, 255, 0.72);
+      --glass-shadow:
+        0 14px 32px rgba(3, 105, 161, 0.22),
+        inset 0 1.5px 1px rgba(255, 255, 255, 0.85),
+        inset 0 -2px 6px rgba(255, 255, 255, 0.25);
     }
 
     * {
       box-sizing: border-box;
       margin: 0;
       padding: 0;
+      font-family: 'Shantell Sans', cursive, sans-serif;
     }
 
     body {
-      font-family: 'Fredoka', 'Noto Sans Devanagari', sans-serif;
-      background-color: var(--bg-cream);
-      background-image:
-        radial-gradient(#BAE6FD 1.4px, transparent 1.4px),
-        radial-gradient(#FDE047 1.2px, transparent 1.2px);
-      background-size: 28px 28px;
-      background-position: 0 0, 14px 14px;
-      color: var(--ink);
       min-height: 100vh;
-      padding: 14px;
+      background: linear-gradient(170deg, var(--blue-bg-top) 0%, var(--blue-bg-mid) 48%, var(--blue-bg-bot) 100%);
+      color: var(--ink-black);
+      padding: 18px 14px 28px;
+      display: flex;
+      justify-content: center;
+      overflow-x: hidden;
     }
 
-    .phone-frame {
-      max-width: 460px;
-      margin: 0 auto;
-      background: var(--bg-cream);
-      border: 3.5px solid var(--ink);
-      border-radius: 30px;
-      padding: 16px;
-      box-shadow: 7px 7px 0px var(--ink);
+    /* Soft ambient light blobs in cool blue background */
+    body::before {
+      content: "";
+      position: fixed;
+      top: -80px;
+      right: -60px;
+      width: 240px;
+      height: 240px;
+      border-radius: 50%;
+      background: radial-gradient(circle, rgba(254, 249, 195, 0.55) 0%, rgba(254, 249, 195, 0) 70%);
+      pointer-events: none;
+      z-index: 0;
+    }
+
+    .app-wrap {
+      position: relative;
+      z-index: 1;
+      width: 100%;
+      max-width: 440px;
       display: flex;
       flex-direction: column;
-      gap: 16px;
+      gap: 18px;
     }
 
-    /* 1. Top Bar: EasyBus Logo + HOME / NOTICE */
-    .top-nav {
+    /* Borderless Clean Top Bar directly on Blue Background */
+    .header-clean {
       display: flex;
       align-items: center;
       justify-content: space-between;
-      gap: 8px;
-      background: var(--card-white);
-      border: var(--border);
-      border-radius: 20px;
-      padding: 8px 12px;
-      box-shadow: var(--shadow-sm);
+      gap: 10px;
+      padding: 4px 4px;
     }
 
-    .logo-wrap {
+    .brand-clean {
       display: flex;
       align-items: center;
       gap: 8px;
       cursor: pointer;
+      user-select: none;
     }
 
-    .logo-text {
-      font-size: 1.15rem;
-      font-weight: 700;
-      line-height: 1.05;
-      color: var(--ink);
+    .brand-name {
+      font-size: 1.32rem;
+      font-weight: 800;
+      color: var(--ink-black);
+      letter-spacing: -0.3px;
     }
 
-    .logo-text span {
-      display: block;
-      font-size: 0.68rem;
-      background: var(--sky-main);
-      border: 1.8px solid var(--ink);
-      border-radius: 999px;
-      padding: 1px 7px;
-      width: fit-content;
-      margin-top: 2px;
-    }
-
-    .nav-links {
+    .nav-clean {
       display: flex;
       align-items: center;
-      gap: 6px;
+      gap: 12px;
     }
 
-    .nav-btn {
-      font-family: inherit;
-      font-size: 0.78rem;
-      font-weight: 700;
-      border: 2px solid var(--ink);
-      border-radius: 12px;
-      padding: 5px 9px;
-      background: var(--bg-cream);
-      color: var(--ink);
-      cursor: pointer;
-      box-shadow: 2px 2px 0px var(--ink);
-      transition: transform 0.1s ease, background 0.15s ease;
-    }
-
-    .nav-btn:active {
-      transform: translate(2px, 2px);
-      box-shadow: none;
-    }
-
-    .nav-btn.active {
-      background: var(--yellow-main);
-    }
-
-    /* 2. 3D Podium + Cartoon Bus + Small Map Icon */
-    .stage-box {
-      position: relative;
-      background: linear-gradient(180deg, #E0F2FE 0%, #FFFDF7 72%);
-      border: var(--border);
-      border-radius: 24px;
-      padding: 16px 14px 18px;
-      box-shadow: var(--shadow);
-      overflow: hidden;
-    }
-
-    .stage-header {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      margin-bottom: 6px;
-      position: relative;
-      z-index: 3;
-    }
-
-    .bus-chip {
-      background: var(--yellow-main);
-      border: 2.5px solid var(--ink);
-      border-radius: 14px;
-      padding: 4px 11px;
+    .nav-link-btn {
+      background: transparent;
+      border: none;
       font-size: 0.88rem;
       font-weight: 700;
-      box-shadow: var(--shadow-sm);
+      color: var(--ink-black);
+      cursor: pointer;
+      padding: 4px 2px;
+      position: relative;
+      transition: transform 0.15s ease, color 0.15s ease;
     }
 
-    .map-mini-btn {
+    .nav-link-btn:active {
+      transform: scale(0.96);
+    }
+
+    /* Active tab glows joyfully while others stay crisp black */
+    .nav-link-btn.is-active {
+      color: #FFFBEB;
+      text-shadow:
+        0 0 12px rgba(253, 224, 71, 0.95),
+        0 0 22px rgba(250, 204, 21, 0.75),
+        0 1px 2px rgba(11, 17, 32, 0.35);
+    }
+
+    .nav-link-btn.is-active::after {
+      content: "";
+      position: absolute;
+      left: 0;
+      right: 0;
+      bottom: -3px;
+      height: 3.5px;
+      border-radius: 999px;
+      background: linear-gradient(90deg, #FEF08A, #FACC15, #FEF08A);
+      box-shadow: 0 0 12px rgba(253, 224, 71, 0.95);
+    }
+
+    /* 3D Clay / Pixar Podium + Cartoon Bus (No heavy border) */
+    .podium-hero {
+      position: relative;
+      padding: 6px 4px 10px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+    }
+
+    .hero-meta-row {
+      width: 100%;
       display: flex;
       align-items: center;
-      gap: 5px;
-      background: var(--sky-main);
-      border: 2.5px solid var(--ink);
-      border-radius: 14px;
-      padding: 4px 10px;
-      font-family: inherit;
-      font-size: 0.82rem;
+      justify-content: space-between;
+      margin-bottom: 4px;
+      padding: 0 2px;
+    }
+
+    .bus-tag-soft {
+      font-size: 0.84rem;
       font-weight: 700;
-      color: var(--ink);
+      color: var(--ink-black);
+    }
+
+    .map-icon-trigger {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      background: var(--glass-bg);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      border: 1px solid var(--glass-border);
+      border-radius: 999px;
+      padding: 5px 11px;
+      font-size: 0.78rem;
+      font-weight: 700;
+      color: var(--ink-black);
       cursor: pointer;
-      box-shadow: var(--shadow-sm);
-      transition: transform 0.1s ease;
+      box-shadow: 0 6px 16px rgba(3, 105, 161, 0.16), inset 0 1px 1px rgba(255, 255, 255, 0.85);
+      transition: transform 0.15s ease, background 0.15s ease;
     }
 
-    .map-mini-btn:active {
-      transform: translate(2px, 2px);
-      box-shadow: none;
+    .map-icon-trigger:hover {
+      background: var(--glass-bg-strong);
+      transform: translateY(-1px);
     }
 
-    .podium-scene {
+    .scene-3d {
       position: relative;
-      height: 168px;
+      width: 270px;
+      height: 184px;
       display: flex;
       flex-direction: column;
       align-items: center;
       justify-content: flex-end;
-      padding-bottom: 4px;
     }
 
-    /* 3D Elliptical Podium */
-    .podium-3d {
+    .clay-bus-3d {
       position: relative;
-      width: 245px;
-      height: 58px;
-      z-index: 1;
+      z-index: 3;
+      margin-bottom: -18px;
+      filter: drop-shadow(0 16px 18px rgba(8, 47, 73, 0.28));
+      animation: clayFloat 3s ease-in-out infinite;
     }
 
-    .podium-base {
+    @keyframes clayFloat {
+      0%, 100% { transform: translateY(0px) rotate(-0.6deg); }
+      50% { transform: translateY(-6px) rotate(0.6deg); }
+    }
+
+    .clay-podium {
+      position: relative;
+      width: 244px;
+      height: 62px;
+      z-index: 2;
+    }
+
+    .clay-podium-body {
       position: absolute;
       bottom: 0;
       left: 0;
-      width: 245px;
-      height: 40px;
-      background: linear-gradient(90deg, #7DD3FC 0%, #BAE6FD 55%, #38BDF8 100%);
-      border: 3px solid var(--ink);
+      width: 244px;
+      height: 44px;
       border-radius: 50% / 100%;
-      box-shadow: 0 5px 0 var(--ink);
+      background: linear-gradient(95deg, #38BDF8 0%, #7DD3FC 48%, #0284C7 100%);
+      box-shadow:
+        0 14px 24px rgba(8, 47, 73, 0.3),
+        inset 0 4px 10px rgba(255, 255, 255, 0.65);
     }
 
-    .podium-top {
+    .clay-podium-cap {
       position: absolute;
       top: 0;
       left: 8px;
-      width: 229px;
-      height: 32px;
-      background: linear-gradient(180deg, #FEF9C3 0%, #FACC15 100%);
-      border: 3px solid var(--ink);
+      width: 228px;
+      height: 33px;
       border-radius: 50%;
+      background: radial-gradient(circle at 50% 35%, #FEF9C3 0%, #FDE047 55%, #EAB308 100%);
+      box-shadow:
+        inset 0 3px 8px rgba(255, 255, 255, 0.9),
+        0 5px 12px rgba(8, 47, 73, 0.18);
     }
 
-    /* 3D Angled Cartoon Bus sitting on Podium */
-    .cartoon-bus-3d {
-      position: relative;
-      z-index: 2;
-      margin-bottom: -14px;
-      animation: busBob 2.4s ease-in-out infinite;
-      transform-origin: center bottom;
+    /* Water + Sprinkle Progress Bar */
+    .glass-progress-card {
+      background: var(--glass-bg);
+      backdrop-filter: blur(18px) saturate(165%);
+      -webkit-backdrop-filter: blur(18px) saturate(165%);
+      border: 1px solid var(--glass-border);
+      border-radius: 28px;
+      padding: 15px 16px 16px;
+      box-shadow: var(--glass-shadow);
     }
 
-    @keyframes busBob {
-      0%, 100% { transform: translateY(0px) rotate(-0.8deg); }
-      50% { transform: translateY(-5px) rotate(0.8deg); }
-    }
-
-    /* 3. Progress Bar with Animated Water / Sprinkles */
-    .progress-section {
-      background: var(--card-white);
-      border: var(--border);
-      border-radius: 22px;
-      padding: 14px;
-      box-shadow: var(--shadow);
-    }
-
-    .progress-meta {
+    .bar-top-info {
       display: flex;
       justify-content: space-between;
       align-items: center;
-      font-size: 0.9rem;
+      font-size: 0.86rem;
       font-weight: 700;
-      margin-bottom: 12px;
-      gap: 8px;
+      color: var(--ink-black);
+      margin-bottom: 10px;
     }
 
-    .eta-pill {
-      background: var(--sky-main);
-      border: 2px solid var(--ink);
-      border-radius: 12px;
-      padding: 3px 10px;
-      font-size: 0.82rem;
-    }
-
-    .bar-wrapper {
+    .bar-stage {
       position: relative;
-      padding-top: 24px;
+      padding-top: 26px;
     }
 
-    .moving-bus-pin {
+    .bar-bus-mover {
       position: absolute;
-      top: -2px;
+      top: 0;
       left: 0%;
       transform: translateX(-50%);
       transition: left 0.45s cubic-bezier(0.22, 1, 0.36, 1);
       z-index: 4;
-      pointer-events: none;
+      filter: drop-shadow(0 6px 8px rgba(8, 47, 73, 0.25));
     }
 
-    .water-bar-track {
+    .water-track {
       position: relative;
-      height: 22px;
+      height: 24px;
       width: 100%;
-      background: #F1F5F9;
-      border: 2.8px solid var(--ink);
       border-radius: 999px;
+      background: rgba(255, 255, 255, 0.45);
+      box-shadow: inset 0 3px 8px rgba(3, 105, 161, 0.25);
       overflow: hidden;
     }
 
-    .water-bar-fill {
+    .water-fill {
       position: relative;
       height: 100%;
-      width: 35%;
-      background: linear-gradient(180deg, #FDE047 0%, #FACC15 100%);
-      border-right: 2.5px solid var(--ink);
+      width: 25%;
+      border-radius: 999px;
+      background: linear-gradient(180deg, #FEF08A 0%, #FACC15 55%, #38BDF8 100%);
+      box-shadow:
+        inset 0 2px 4px rgba(255, 255, 255, 0.9),
+        0 0 12px rgba(250, 204, 21, 0.45);
       transition: width 0.45s cubic-bezier(0.22, 1, 0.36, 1);
       overflow: hidden;
     }
 
-    /* Animated water wave + sprinkles inside progress bar */
-    .water-wave {
+    /* Animated water ripples & sprinkles */
+    .water-sprinkles {
       position: absolute;
       inset: 0;
       background-image:
-        radial-gradient(circle at 12px 6px, rgba(255, 255, 255, 0.9) 2.3px, transparent 2.5px),
-        radial-gradient(circle at 26px 14px, rgba(125, 211, 252, 0.85) 2.5px, transparent 2.7px),
-        radial-gradient(circle at 40px 8px, rgba(255, 255, 255, 0.85) 1.8px, transparent 2px);
-      background-size: 48px 22px;
-      animation: waterFlow 1.4s linear infinite;
+        radial-gradient(circle at 10px 7px, rgba(255, 255, 255, 0.95) 2.2px, transparent 2.5px),
+        radial-gradient(circle at 24px 16px, rgba(224, 242, 254, 0.95) 2.6px, transparent 2.9px),
+        radial-gradient(circle at 38px 9px, rgba(255, 255, 255, 0.9) 1.7px, transparent 2px),
+        radial-gradient(circle at 52px 15px, rgba(254, 249, 195, 0.95) 2px, transparent 2.3px);
+      background-size: 60px 24px;
+      animation: sprinkleDrift 1.6s linear infinite;
     }
 
-    @keyframes waterFlow {
-      0% { background-position: 0px 0px, 0px 0px, 0px 0px; }
-      100% { background-position: 48px 0px, -48px 0px, 48px 0px; }
+    @keyframes sprinkleDrift {
+      0% { background-position: 0px 0px, 0px 0px, 0px 0px, 0px 0px; }
+      100% { background-position: 60px 0px, -60px 0px, 60px 0px, -30px 0px; }
     }
 
-    .bar-labels {
+    .bar-foot-labels {
       display: flex;
       justify-content: space-between;
-      font-size: 0.78rem;
+      font-size: 0.76rem;
       font-weight: 700;
-      margin-top: 7px;
-      color: #334155;
+      color: var(--ink-muted);
+      margin-top: 8px;
     }
 
-    /* 4. Bottom 3 Cartoon Boxes (Skip Today + 2 More Cards) */
-    .bottom-cards {
+    /* Apple Liquid Glass Action Cards */
+    .glass-grid-3 {
       display: grid;
       grid-template-columns: repeat(3, 1fr);
       gap: 10px;
     }
 
-    .mini-box {
-      background: var(--card-white);
-      border: var(--border);
-      border-radius: 18px;
-      padding: 11px 8px;
-      box-shadow: var(--shadow-sm);
+    .liquid-glass-card {
+      background: var(--glass-bg);
+      backdrop-filter: blur(18px) saturate(170%);
+      -webkit-backdrop-filter: blur(18px) saturate(170%);
+      border: 1px solid var(--glass-border);
+      border-radius: 24px;
+      padding: 13px 8px;
+      box-shadow: var(--glass-shadow);
       display: flex;
       flex-direction: column;
       align-items: center;
-      justify-content: space-between;
+      justify-content: center;
       text-align: center;
-      gap: 6px;
+      gap: 5px;
       cursor: pointer;
-      transition: transform 0.1s ease, background 0.15s ease;
+      color: var(--ink-black);
+      transition: transform 0.14s ease, background 0.18s ease;
     }
 
-    .mini-box:active {
-      transform: translate(2px, 2px);
-      box-shadow: none;
+    .liquid-glass-card:hover {
+      background: var(--glass-bg-strong);
+      transform: translateY(-2px);
     }
 
-    .mini-box.skip-active {
-      background: var(--coral-soft);
+    .liquid-glass-card:active {
+      transform: scale(0.97);
     }
 
-    .mini-box.board-box {
-      background: var(--yellow-soft);
+    .liquid-glass-card.is-skipped {
+      background: rgba(254, 205, 211, 0.58);
+      box-shadow:
+        0 12px 26px rgba(225, 29, 72, 0.18),
+        inset 0 1.5px 1px rgba(255, 255, 255, 0.9);
     }
 
-    .mini-box.notice-box {
-      background: #E0F2FE;
-    }
-
-    .mini-title {
-      font-size: 0.84rem;
-      font-weight: 700;
+    .glass-card-title {
+      font-size: 0.82rem;
+      font-weight: 800;
       line-height: 1.15;
     }
 
-    .mini-sub {
-      font-size: 0.7rem;
+    .glass-card-sub {
+      font-size: 0.68rem;
       font-weight: 600;
-      color: #475569;
+      color: var(--ink-muted);
     }
 
-    /* Detail Drawer / Panel below cards */
-    .info-drawer {
-      background: var(--card-white);
-      border: var(--border);
-      border-radius: 20px;
-      padding: 12px 14px;
-      box-shadow: var(--shadow-sm);
+    /* Liquid Glass Detail Panel */
+    .glass-detail-panel {
+      background: var(--glass-bg);
+      backdrop-filter: blur(18px) saturate(165%);
+      -webkit-backdrop-filter: blur(18px) saturate(165%);
+      border: 1px solid var(--glass-border);
+      border-radius: 26px;
+      padding: 14px 16px;
+      box-shadow: var(--glass-shadow);
       font-size: 0.84rem;
+      color: var(--ink-black);
     }
 
-    .drawer-row {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      gap: 8px;
-      margin-top: 8px;
-    }
-
-    .sim-controls {
+    .glass-btn-row {
       display: flex;
       gap: 8px;
-      justify-content: center;
       flex-wrap: wrap;
+      margin-top: 11px;
     }
 
-    /* Map Modal */
-    .modal-backdrop {
+    .glass-pill-action {
+      background: rgba(255, 255, 255, 0.52);
+      backdrop-filter: blur(10px);
+      -webkit-backdrop-filter: blur(10px);
+      border: 1px solid rgba(255, 255, 255, 0.82);
+      border-radius: 999px;
+      padding: 6px 12px;
+      font-size: 0.76rem;
+      font-weight: 700;
+      color: var(--ink-black);
+      cursor: pointer;
+      box-shadow: 0 4px 12px rgba(3, 105, 161, 0.14), inset 0 1px 1px rgba(255, 255, 255, 0.9);
+      transition: transform 0.12s ease, background 0.15s ease;
+    }
+
+    .glass-pill-action:hover {
+      background: rgba(254, 240, 138, 0.72);
+    }
+
+    .glass-pill-action:active {
+      transform: scale(0.96);
+    }
+
+    /* Glass Map Modal */
+    .map-overlay {
       display: none;
       position: fixed;
       inset: 0;
-      background: rgba(30, 41, 59, 0.55);
+      background: rgba(8, 47, 73, 0.35);
+      backdrop-filter: blur(8px);
+      -webkit-backdrop-filter: blur(8px);
       z-index: 999;
       align-items: center;
       justify-content: center;
       padding: 14px;
     }
 
-    .modal-backdrop.open {
+    .map-overlay.open {
       display: flex;
     }
 
-    .modal-card {
+    .map-glass-modal {
       width: 100%;
       max-width: 430px;
-      background: var(--bg-cream);
-      border: 3px solid var(--ink);
-      border-radius: 24px;
+      background: rgba(255, 255, 255, 0.72);
+      backdrop-filter: blur(22px);
+      -webkit-backdrop-filter: blur(22px);
+      border: 1px solid rgba(255, 255, 255, 0.9);
+      border-radius: 28px;
       padding: 14px;
-      box-shadow: 6px 6px 0px var(--ink);
+      box-shadow: 0 22px 44px rgba(8, 47, 73, 0.32);
     }
 
     #liveMap {
       height: 240px;
       width: 100%;
-      border-radius: 16px;
-      border: 2.5px solid var(--ink);
+      border-radius: 20px;
       margin-top: 10px;
+      overflow: hidden;
     }
   </style>
 </head>
 <body>
-  <div class="phone-frame">
-    <!-- Top Header: EasyBus Logo + HOME / NOTICE -->
-    <header class="top-nav">
-      <div class="logo-wrap" onclick="switchTab('home')">
-        <!-- Cartoon EasyBus Logo SVG -->
-        <svg width="42" height="42" viewBox="0 0 48 48" fill="none">
-          <circle cx="24" cy="24" r="21" fill="#BAE6FD" stroke="#1E293B" stroke-width="2.8"/>
-          <rect x="11" y="15" width="26" height="17" rx="5" fill="#FACC15" stroke="#1E293B" stroke-width="2.5"/>
-          <rect x="14" y="18" width="8" height="6" rx="1.5" fill="#FFFFFF" stroke="#1E293B" stroke-width="1.8"/>
-          <rect x="25" y="18" width="9" height="6" rx="1.5" fill="#FFFFFF" stroke="#1E293B" stroke-width="1.8"/>
-          <circle cx="17" cy="34" r="3.5" fill="#1E293B"/>
-          <circle cx="31" cy="34" r="3.5" fill="#1E293B"/>
+  <div class="app-wrap">
+    <!-- Clean Borderless Top Header -->
+    <header class="header-clean">
+      <div class="brand-clean" onclick="setActiveNav('home')">
+        <!-- Soft 3D Clay Bus Logo Mark -->
+        <svg width="34" height="34" viewBox="0 0 48 48" fill="none">
+          <defs>
+            <linearGradient id="logoBusGrad" x1="10" y1="12" x2="38" y2="36" gradientUnits="userSpaceOnUse">
+              <stop offset="0%" stop-color="#FEF08A"/>
+              <stop offset="60%" stop-color="#FACC15"/>
+              <stop offset="100%" stop-color="#EAB308"/>
+            </linearGradient>
+          </defs>
+          <rect x="9" y="13" width="30" height="20" rx="8" fill="url(#logoBusGrad)"/>
+          <rect x="13" y="17" width="9" height="7" rx="3" fill="#E0F2FE"/>
+          <rect x="25" y="17" width="10" height="7" rx="3" fill="#E0F2FE"/>
+          <circle cx="16" cy="35" r="4" fill="#0B1120"/>
+          <circle cx="32" cy="35" r="4" fill="#0B1120"/>
         </svg>
-        <div class="logo-text">
-          EasyBus
-          <span>School Bus</span>
-        </div>
+        <span class="brand-name">EasyBus</span>
       </div>
 
-      <nav class="nav-links">
-        <button class="nav-btn active" id="tabHome" onclick="switchTab('home')">HOME</button>
-        <button class="nav-btn" id="tabNotice" onclick="switchTab('notice')">NOTICE</button>
-        <button class="nav-btn" onclick="openMapModal()">MAP</button>
+      <nav class="nav-clean">
+        <button class="nav-link-btn is-active" id="navHome" onclick="setActiveNav('home')">HOME</button>
+        <button class="nav-link-btn" id="navNotice" onclick="setActiveNav('notice')">NOTICE</button>
+        <button class="nav-link-btn" id="navMap" onclick="openMapModal()">MAP</button>
       </nav>
     </header>
 
-    <!-- Main Stage: 3D Podium + 3D Cartoon Bus + Small Map Icon -->
-    <section class="stage-box">
-      <div class="stage-header">
-        <div class="bus-chip" id="busBadge">BUS-07 • 3.4 km</div>
-        <button class="map-mini-btn" onclick="openMapModal()" title="Live Map dekhein">
-          <!-- Small Map Icon SVG -->
-          <svg width="16" height="16" viewBox="0 0 24 24" fill="none">
-            <path d="M9 4L3 6.5V20L9 17.5L15 20L21 17.5V4L15 6.5L9 4Z" fill="#FFFFFF" stroke="#1E293B" stroke-width="2.2" stroke-linejoin="round"/>
-            <path d="M9 4V17.5M15 6.5V20" stroke="#1E293B" stroke-width="2"/>
+    <!-- 3D Clay/Pixar Cartoon Bus on Podium + Mini Map Icon -->
+    <section class="podium-hero">
+      <div class="hero-meta-row">
+        <span class="bus-tag-soft" id="busStatusText">BUS-07 • 10 min (3.4 km)</span>
+        <button class="map-icon-trigger" onclick="openMapModal()">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none">
+            <path d="M9 4L3 6.5V20L9 17.5L15 20L21 17.5V4L15 6.5L9 4Z" fill="#E0F2FE" stroke="#0B1120" stroke-width="2" stroke-linejoin="round"/>
+            <path d="M9 4V17.5M15 6.5V20" stroke="#0B1120" stroke-width="1.8"/>
           </svg>
           Map
         </button>
       </div>
 
-      <div class="podium-scene">
-        <!-- 3D Cartoon Bus (Rear slightly back, front facing 3/4 view) -->
-        <div class="cartoon-bus-3d">
-          <svg width="190" height="118" viewBox="0 0 210 130" fill="none">
-            <!-- Rear 3D depth edge -->
-            <path d="M36 32 L152 24 L168 34 L52 43 Z" fill="#EAB308" stroke="#1E293B" stroke-width="3" stroke-linejoin="round"/>
-            <!-- Main 3D Bus Body -->
-            <path d="M36 32 L154 24 C166 23 174 30 175 42 L177 82 C177 89 172 94 164 95 L46 104 C37 105 31 99 30 90 L28 48 C28 39 31 33 36 32 Z" fill="#FACC15" stroke="#1E293B" stroke-width="3.2" stroke-linejoin="round"/>
-            <!-- Sky-blue roof stripe -->
-            <path d="M40 42 L174 33" stroke="#1E293B" stroke-width="2.5"/>
-            <path d="M41 44 L174 35 L175 43 L41 52 Z" fill="#BAE6FD" stroke="#1E293B" stroke-width="2.2"/>
+      <div class="scene-3d">
+        <!-- 3D Clay Cartoon Bus (Rear slightly back, front 3/4 facing) -->
+        <div class="clay-bus-3d">
+          <svg width="206" height="126" viewBox="0 0 220 136" fill="none">
+            <defs>
+              <linearGradient id="clayYellowSide" x1="30" y1="26" x2="178" y2="108" gradientUnits="userSpaceOnUse">
+                <stop offset="0%" stop-color="#FEF08A"/>
+                <stop offset="55%" stop-color="#FACC15"/>
+                <stop offset="100%" stop-color="#D97706"/>
+              </linearGradient>
+              <linearGradient id="clayRoofRear" x1="40" y1="22" x2="165" y2="42" gradientUnits="userSpaceOnUse">
+                <stop offset="0%" stop-color="#FEF9C3"/>
+                <stop offset="100%" stop-color="#F59E0B"/>
+              </linearGradient>
+              <linearGradient id="clayGlassWindow" x1="0" y1="0" x2="0" y2="1">
+                <stop offset="0%" stop-color="#FFFFFF"/>
+                <stop offset="100%" stop-color="#BAE6FD"/>
+              </linearGradient>
+            </defs>
 
-            <!-- Side & Front Cartoon Windows -->
-            <rect x="46" y="56" width="24" height="18" rx="4" fill="#E0F2FE" stroke="#1E293B" stroke-width="2.5"/>
-            <rect x="76" y="54" width="24" height="18" rx="4" fill="#E0F2FE" stroke="#1E293B" stroke-width="2.5"/>
-            <rect x="106" y="52" width="24" height="18" rx="4" fill="#E0F2FE" stroke="#1E293B" stroke-width="2.5"/>
-            <!-- Front angled windshield -->
-            <path d="M137 49 L161 47 C165 47 168 50 168 54 L169 70 L138 72 Z" fill="#BAE6FD" stroke="#1E293B" stroke-width="2.5"/>
+            <!-- Rear 3D top depth plane -->
+            <path d="M40 31 L154 22 C163 21 170 26 174 33 L56 43 C48 43 42 38 40 31 Z" fill="url(#clayRoofRear)"/>
 
-            <!-- Cute Cartoon Eyes on Front Windshield -->
-            <circle cx="149" cy="60" r="3.2" fill="#1E293B"/>
-            <circle cx="161" cy="59" r="3.2" fill="#1E293B"/>
-            <circle cx="148" cy="59" r="1.1" fill="#FFFFFF"/>
-            <circle cx="160" cy="58" r="1.1" fill="#FFFFFF"/>
+            <!-- Main Soft 3D Bus Body -->
+            <path d="M36 33 L156 23 C169 22 178 30 179 43 L181 85 C181 93 175 99 166 100 L48 110 C38 111 31 104 30 94 L28 48 C28 40 31 34 36 33 Z" fill="url(#clayYellowSide)"/>
 
-            <!-- Front Headlights & Bumper -->
-            <circle cx="143" cy="83" r="4.5" fill="#FEF9C3" stroke="#1E293B" stroke-width="2.3"/>
-            <circle cx="167" cy="81" r="4.5" fill="#FEF9C3" stroke="#1E293B" stroke-width="2.3"/>
-            <path d="M136 89 L174 86" stroke="#1E293B" stroke-width="3" stroke-linecap="round"/>
+            <!-- Soft highlight sheen along top -->
+            <path d="M44 37 L162 28" stroke="rgba(255,255,255,0.75)" stroke-width="4" stroke-linecap="round"/>
 
-            <!-- 3D Wheels -->
-            <ellipse cx="64" cy="102" rx="13" ry="14" fill="#1E293B"/>
-            <ellipse cx="64" cy="102" rx="6" ry="7" fill="#BAE6FD" stroke="#1E293B" stroke-width="2"/>
+            <!-- Side 3D Windows -->
+            <rect x="44" y="54" width="26" height="20" rx="7" fill="url(#clayGlassWindow)"/>
+            <rect x="76" y="52" width="26" height="20" rx="7" fill="url(#clayGlassWindow)"/>
+            <rect x="108" y="50" width="26" height="20" rx="7" fill="url(#clayGlassWindow)"/>
 
-            <ellipse cx="152" cy="95" rx="13" ry="14" fill="#1E293B"/>
-            <ellipse cx="152" cy="95" rx="6" ry="7" fill="#BAE6FD" stroke="#1E293B" stroke-width="2"/>
+            <!-- Front 3D Windshield -->
+            <path d="M140 47 L166 45 C171 45 174 49 174 54 L175 72 L141 74 Z" fill="url(#clayGlassWindow)"/>
+
+            <!-- Cute 3D Cartoon Eyes & Cheeks -->
+            <circle cx="153" cy="60" r="3.8" fill="#0B1120"/>
+            <circle cx="166" cy="59" r="3.8" fill="#0B1120"/>
+            <circle cx="151.8" cy="58.6" r="1.4" fill="#FFFFFF"/>
+            <circle cx="164.8" cy="57.6" r="1.4" fill="#FFFFFF"/>
+            <ellipse cx="147" cy="66" rx="3.2" ry="1.8" fill="#FDA4AF" opacity="0.8"/>
+            <ellipse cx="171" cy="64" rx="3.2" ry="1.8" fill="#FDA4AF" opacity="0.8"/>
+
+            <!-- Soft 3D Headlights -->
+            <circle cx="147" cy="87" r="5" fill="#FEF9C3"/>
+            <circle cx="172" cy="85" r="5" fill="#FEF9C3"/>
+
+            <!-- 3D Clay Wheels -->
+            <ellipse cx="66" cy="108" rx="13.5" ry="14.5" fill="#0F172A"/>
+            <ellipse cx="66" cy="108" rx="6.5" ry="7" fill="#E0F2FE"/>
+
+            <ellipse cx="156" cy="101" rx="13.5" ry="14.5" fill="#0F172A"/>
+            <ellipse cx="156" cy="101" rx="6.5" ry="7" fill="#E0F2FE"/>
           </svg>
         </div>
 
-        <!-- 3D Podium -->
-        <div class="podium-3d">
-          <div class="podium-base"></div>
-          <div class="podium-top"></div>
+        <!-- 3D Clay Podium -->
+        <div class="clay-podium">
+          <div class="clay-podium-body"></div>
+          <div class="clay-podium-cap"></div>
         </div>
       </div>
     </section>
 
-    <!-- Progress Bar with Water/Sprinkle Animation -->
-    <section class="progress-section">
-      <div class="progress-meta">
-        <span id="barTitle">Bus Stop Aane Mein</span>
-        <span class="eta-pill" id="etaPill">10 min • 3.4 km</span>
+    <!-- Water / Sprinkle Progress Bar in Liquid Glass -->
+    <section class="glass-progress-card">
+      <div class="bar-top-info">
+        <span>Stop Aane Ka Safar</span>
+        <span id="etaLabel">10 min • 3.4 km</span>
       </div>
 
-      <div class="bar-wrapper">
-        <div class="moving-bus-pin" id="movingBusPin">
-          <svg width="34" height="24" viewBox="0 0 40 28" fill="none">
-            <rect x="3" y="4" width="34" height="17" rx="5" fill="#FACC15" stroke="#1E293B" stroke-width="2.5"/>
-            <rect x="8" y="8" width="9" height="6" rx="1.5" fill="#BAE6FD" stroke="#1E293B" stroke-width="1.8"/>
-            <rect x="21" y="8" width="11" height="6" rx="1.5" fill="#BAE6FD" stroke="#1E293B" stroke-width="1.8"/>
-            <circle cx="11" cy="23" r="3.5" fill="#1E293B"/>
-            <circle cx="29" cy="23" r="3.5" fill="#1E293B"/>
+      <div class="bar-stage">
+        <div class="bar-bus-mover" id="barBusMover">
+          <svg width="36" height="26" viewBox="0 0 42 30" fill="none">
+            <rect x="3" y="4" width="36" height="18" rx="7" fill="#FACC15"/>
+            <rect x="8" y="8" width="10" height="6" rx="2.5" fill="#E0F2FE"/>
+            <rect x="22" y="8" width="12" height="6" rx="2.5" fill="#E0F2FE"/>
+            <circle cx="12" cy="24" r="3.8" fill="#0B1120"/>
+            <circle cx="30" cy="24" r="3.8" fill="#0B1120"/>
           </svg>
         </div>
 
-        <div class="water-bar-track">
-          <div class="water-bar-fill" id="waterBarFill">
-            <div class="water-wave"></div>
+        <div class="water-track">
+          <div class="water-fill" id="waterFill">
+            <div class="water-sprinkles"></div>
           </div>
         </div>
 
-        <div class="bar-labels">
-          <span>Ghar / Start</span>
-          <span id="pctText">25%</span>
-          <span>Stop 📍</span>
+        <div class="bar-foot-labels">
+          <span>Start</span>
+          <span id="pctLabel">25%</span>
+          <span>Aapka Stop</span>
         </div>
       </div>
     </section>
 
-    <!-- Bottom 3 Boxes: Skip Today + 2 More Cards -->
-    <section class="bottom-cards">
-      <div class="mini-box" id="skipCard" onclick="toggleSkipToday()">
-        <div style="font-size:1.25rem;">✋</div>
-        <div class="mini-title" id="skipTitle">Skip Today</div>
-        <div class="mini-sub" id="skipSub">Tap to skip</div>
-      </div>
+    <!-- Apple Liquid Glass Cards: Skip Today + 2 More Cards -->
+    <section class="glass-grid-3">
+      <button class="liquid-glass-card" id="skipGlassCard" onclick="toggleSkip()">
+        <span style="font-size:1.25rem;">✋</span>
+        <span class="glass-card-title" id="skipCardTitle">Skip Today</span>
+        <span class="glass-card-sub" id="skipCardSub">Aaj nahi jana</span>
+      </button>
 
-      <div class="mini-box board-box" onclick="showInfo('driver')">
-        <div style="font-size:1.25rem;">🚌</div>
-        <div class="mini-title">Boarding</div>
-        <div class="mini-sub" id="boardingSub">1 Bachha Ready</div>
-      </div>
+      <button class="liquid-glass-card" onclick="showCardDetail('boarding')">
+        <span style="font-size:1.25rem;">🚌</span>
+        <span class="glass-card-title">Boarding</span>
+        <span class="glass-card-sub" id="boardingCardSub">1 Ready</span>
+      </button>
 
-      <div class="mini-box notice-box" onclick="switchTab('notice')">
-        <div style="font-size:1.25rem;">📌</div>
-        <div class="mini-title">Notice</div>
-        <div class="mini-sub" id="noticeSub">1 Naya Note</div>
-      </div>
+      <button class="liquid-glass-card" onclick="showCardDetail('alert')">
+        <span style="font-size:1.25rem;">🔔</span>
+        <span class="glass-card-title">Stop Alert</span>
+        <span class="glass-card-sub">5 min pehle</span>
+      </button>
     </section>
 
-    <!-- Dynamic Info Box (Notices / Driver Info / Controls) -->
-    <section class="info-drawer" id="infoDrawer">
-      <div id="drawerContent">
-        <strong>📌 Notice:</strong> Kal subah bus stop par 5 minute pehle aayegi.
+    <!-- Liquid Glass Info & Test Controls -->
+    <section class="glass-detail-panel">
+      <div id="panelText">
+        <strong>Home:</strong> 3D podium par bus aur neeche water-sprinkle bar se live time dekhein.
       </div>
-      <div class="drawer-row">
-        <div class="sim-controls">
-          <button class="nav-btn" onclick="moveBusCloser()">Bus Aage Badhao</button>
-          <button class="nav-btn" onclick="resetBusSim()">Reset</button>
-        </div>
+      <div class="glass-btn-row">
+        <button class="glass-pill-action" onclick="stepCloser()">Bus Aage (+25%)</button>
+        <button class="glass-pill-action" onclick="resetTrip()">Reset Safar</button>
       </div>
     </section>
   </div>
 
-  <!-- Map Popup Modal -->
-  <div class="modal-backdrop" id="mapModal">
-    <div class="modal-card">
+  <!-- Map Modal -->
+  <div class="map-overlay" id="mapOverlay">
+    <div class="map-glass-modal">
       <div style="display:flex; justify-content:space-between; align-items:center;">
-        <strong>🗺️ Live Bus Map (BUS-07)</strong>
-        <button class="nav-btn" onclick="closeMapModal()">Band Karein ✕</button>
+        <strong style="font-size:0.95rem;">Live Bus Map • BUS-07</strong>
+        <button class="glass-pill-action" onclick="closeMapModal()">Close ✕</button>
       </div>
       <div id="liveMap"></div>
     </div>
   </div>
 
   <script>
-    // =========================================================
-    // Optional Supabase Config (Apni keys baad mein daal sakte hain)
-    // =========================================================
     const SUPABASE_URL = "YOUR_SUPABASE_URL";
     const SUPABASE_ANON_KEY = "YOUR_SUPABASE_ANON_KEY";
     const BUS_NUMBER = "BUS-07";
@@ -619,103 +666,100 @@
         ? window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY)
         : null;
 
-    let distanceKm = TOTAL_KM;
-    let skipToday = false;
-    let mapInstance = null;
+    let remainingKm = TOTAL_KM;
+    let isSkipped = false;
+    let mapObj = null;
 
-    function updateProgressUI() {
-      const clamped = Math.max(0, Math.min(TOTAL_KM, distanceKm));
-      const pct = Math.round(((TOTAL_KM - clamped) / TOTAL_KM) * 100);
-      const mins = clamped <= 0.1 ? 0 : Math.max(1, Math.round((clamped / TOTAL_KM) * 10));
+    function syncProgress() {
+      const km = Math.max(0, Math.min(TOTAL_KM, remainingKm));
+      const pct = Math.round(((TOTAL_KM - km) / TOTAL_KM) * 100);
+      const mins = km <= 0.1 ? 0 : Math.max(1, Math.round((km / TOTAL_KM) * 10));
 
-      document.getElementById("busBadge").textContent = `${BUS_NUMBER} • ${clamped.toFixed(1)} km`;
-      document.getElementById("etaPill").textContent =
-        clamped <= 0.1 ? "Stop Par! 🚌" : `${mins} min • ${clamped.toFixed(1)} km`;
+      document.getElementById("busStatusText").textContent =
+        km <= 0.1 ? `${BUS_NUMBER} • Stop par pahunchi` : `${BUS_NUMBER} • ${mins} min (${km.toFixed(1)} km)`;
+      document.getElementById("etaLabel").textContent =
+        km <= 0.1 ? "Arrived!" : `${mins} min • ${km.toFixed(1)} km`;
 
-      document.getElementById("waterBarFill").style.width = `${pct}%`;
-      document.getElementById("movingBusPin").style.left = `${pct}%`;
-      document.getElementById("pctText").textContent = `${pct}%`;
+      document.getElementById("waterFill").style.width = `${pct}%`;
+      document.getElementById("barBusMover").style.left = `${pct}%`;
+      document.getElementById("pctLabel").textContent = `${pct}%`;
     }
 
-    function toggleSkipToday() {
-      skipToday = !skipToday;
-      const card = document.getElementById("skipCard");
-      const title = document.getElementById("skipTitle");
-      const sub = document.getElementById("skipSub");
-      const boardSub = document.getElementById("boardingSub");
+    function setActiveNav(tab) {
+      document.getElementById("navHome").classList.toggle("is-active", tab === "home");
+      document.getElementById("navNotice").classList.toggle("is-active", tab === "notice");
 
-      card.classList.toggle("skip-active", skipToday);
-      title.textContent = skipToday ? "Skipped!" : "Skip Today";
-      sub.textContent = skipToday ? "Aaj nahi jayega" : "Tap to skip";
-      boardSub.textContent = skipToday ? "0 Bachha Ready" : "1 Bachha Ready";
+      if (tab === "notice") {
+        document.getElementById("panelText").innerHTML =
+          `<strong>Notice:</strong> Kal subah bus stop par 5 minute pehle aayegi. Horn se pehle app alert bhi aayega.`;
+      } else {
+        document.getElementById("panelText").innerHTML =
+          `<strong>Home:</strong> 3D podium par bus aur neeche water-sprinkle bar se live time dekhein.`;
+      }
+    }
 
-      document.getElementById("drawerContent").innerHTML = skipToday
-        ? `<strong>✋ Aaj Skip Kiya:</strong> Driver ko inform ho gaya ki bachha aaj bus se nahi jayega.`
-        : `<strong>🚌 Regular Trip:</strong> Bachha aaj bus stop par taiyar rahega.`;
+    function toggleSkip() {
+      isSkipped = !isSkipped;
+      document.getElementById("skipGlassCard").classList.toggle("is-skipped", isSkipped);
+      document.getElementById("skipCardTitle").textContent = isSkipped ? "Skipped" : "Skip Today";
+      document.getElementById("skipCardSub").textContent = isSkipped ? "Aaj chhutti" : "Aaj nahi jana";
+      document.getElementById("boardingCardSub").textContent = isSkipped ? "0 Ready" : "1 Ready";
+
+      document.getElementById("panelText").innerHTML = isSkipped
+        ? `<strong>Skip Today Active:</strong> Driver ko update mil gaya ki aaj bachha bus se nahi jayega.`
+        : `<strong>Boarding Active:</strong> Bachha aaj bus stop par taiyar rahega.`;
 
       if (sb) {
         sb.from("student_skips").upsert({
           bus_number: BUS_NUMBER,
           student_name: "Student 1",
           stop_name: "Main Stop",
-          skip_today: skipToday,
+          skip_today: isSkipped,
           updated_at: new Date().toISOString()
         });
       }
     }
 
-    function switchTab(tab) {
-      document.getElementById("tabHome").classList.toggle("active", tab === "home");
-      document.getElementById("tabNotice").classList.toggle("active", tab === "notice");
-
-      if (tab === "notice") {
-        document.getElementById("drawerContent").innerHTML =
-          `<strong>📌 School Notice:</strong> Barish ya gaon ki sadak kaam ke dauran bus stop ke paas se alert milega.`;
-      } else {
-        document.getElementById("drawerContent").innerHTML =
-          `<strong>🏠 Home View:</strong> 3D podium par bus aur neeche animated bar se time dekhein.`;
+    function showCardDetail(kind) {
+      if (kind === "boarding") {
+        document.getElementById("panelText").innerHTML =
+          `<strong>Boarding Status:</strong> ${isSkipped ? "Aaj is stop par koi nahi chadhega." : "1 bachha is stop par wait karega."}`;
+      } else if (kind === "alert") {
+        document.getElementById("panelText").innerHTML =
+          `<strong>Stop Alert:</strong> Bus jab 1 km ya ~3–5 min door hogi tab aapko alert milega.`;
       }
     }
 
-    function showInfo(type) {
-      if (type === "driver") {
-        document.getElementById("drawerContent").innerHTML =
-          `<strong>🚌 Driver & Stop Status:</strong> ${
-            skipToday ? "Is stop par koi nahi chadhega (Skip Today on)." : "1 bachha is stop par wait karega."
-          }`;
-      }
+    function stepCloser() {
+      remainingKm = Math.max(0, Number((remainingKm - 0.85).toFixed(2)));
+      syncProgress();
     }
 
-    function moveBusCloser() {
-      distanceKm = Math.max(0, Number((distanceKm - 0.7).toFixed(1)));
-      updateProgressUI();
-    }
-
-    function resetBusSim() {
-      distanceKm = TOTAL_KM;
-      updateProgressUI();
+    function resetTrip() {
+      remainingKm = TOTAL_KM;
+      syncProgress();
     }
 
     function openMapModal() {
-      document.getElementById("mapModal").classList.add("open");
+      document.getElementById("mapOverlay").classList.add("open");
       setTimeout(() => {
-        if (!mapInstance) {
-          mapInstance = L.map("liveMap").setView([25.3176, 82.9739], 13);
+        if (!mapObj) {
+          mapObj = L.map("liveMap").setView([25.3176, 82.9739], 13);
           L.tileLayer("https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png", {
             attribution: "&copy; OpenStreetMap"
-          }).addTo(mapInstance);
-          L.marker([25.3176, 82.9739]).addTo(mapInstance).bindPopup("🚌 BUS-07 Live").openPopup();
+          }).addTo(mapObj);
+          L.marker([25.3176, 82.9739]).addTo(mapObj).bindPopup("BUS-07 Live").openPopup();
         } else {
-          mapInstance.invalidateSize();
+          mapObj.invalidateSize();
         }
       }, 60);
     }
 
     function closeMapModal() {
-      document.getElementById("mapModal").classList.remove("open");
+      document.getElementById("mapOverlay").classList.remove("open");
     }
 
-    updateProgressUI();
+    syncProgress();
   </script>
 </body>
 </html>
