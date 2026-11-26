@@ -1,16 +1,16 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="hi">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Doodle Bus — School Bus Tracker</title>
+  <title>EasyBus — Cartoon School Bus Tracker</title>
 
-  <!-- Doodle + Clean Fonts -->
+  <!-- Cartoon + Clean Fonts -->
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Plus+Jakarta+Sans:wght@500;600;700&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Noto+Sans+Devanagari:wght@500;600;700&display=swap" rel="stylesheet">
 
-  <!-- Leaflet Map (No API key required) -->
+  <!-- Leaflet Map (Modal / Drawer ke liye) -->
   <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
   <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
 
@@ -19,673 +19,703 @@
 
   <style>
     :root {
-      --paper: #FFFDF7;
-      --card: #FFFFFF;
+      --bg-cream: #FFFDF7;
+      --card-white: #FFFFFF;
       --ink: #1E293B;
-      --muted: #64748B;
-      --sun: #FACC15;
-      --mint: #86EFAC;
-      --sky: #BAE6FD;
-      --coral: #FCA5A5;
-      --border: 2.5px solid var(--ink);
+      --yellow-main: #FACC15;
+      --yellow-soft: #FEF08A;
+      --sky-main: #BAE6FD;
+      --sky-deep: #7DD3FC;
+      --mint-soft: #DCFCE7;
+      --coral-soft: #FEE2E2;
+      --border: 3px solid var(--ink);
       --shadow: 4px 4px 0px var(--ink);
       --shadow-sm: 2.5px 2.5px 0px var(--ink);
     }
 
-    * { box-sizing: border-box; margin: 0; padding: 0; }
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
 
     body {
-      font-family: 'Plus Jakarta Sans', sans-serif;
-      background-color: var(--paper);
-      background-image: radial-gradient(#CBD5E1 1.1px, transparent 1.1px);
-      background-size: 18px 18px;
+      font-family: 'Fredoka', 'Noto Sans Devanagari', sans-serif;
+      background-color: var(--bg-cream);
+      background-image:
+        radial-gradient(#BAE6FD 1.4px, transparent 1.4px),
+        radial-gradient(#FDE047 1.2px, transparent 1.2px);
+      background-size: 28px 28px;
+      background-position: 0 0, 14px 14px;
       color: var(--ink);
       min-height: 100vh;
-      padding: 16px;
+      padding: 14px;
     }
 
-    .app {
-      max-width: 820px;
+    .phone-frame {
+      max-width: 460px;
       margin: 0 auto;
+      background: var(--bg-cream);
+      border: 3.5px solid var(--ink);
+      border-radius: 30px;
+      padding: 16px;
+      box-shadow: 7px 7px 0px var(--ink);
       display: flex;
       flex-direction: column;
-      gap: 14px;
+      gap: 16px;
     }
 
-    .doodle-box {
-      background: var(--card);
-      border: var(--border);
-      border-radius: 18px;
-      box-shadow: var(--shadow);
-    }
-
-    /* Top Header */
-    header {
+    /* 1. Top Bar: EasyBus Logo + HOME / NOTICE */
+    .top-nav {
       display: flex;
-      flex-wrap: wrap;
       align-items: center;
       justify-content: space-between;
-      gap: 10px;
-      padding: 12px 16px;
+      gap: 8px;
+      background: var(--card-white);
+      border: var(--border);
+      border-radius: 20px;
+      padding: 8px 12px;
+      box-shadow: var(--shadow-sm);
     }
 
-    .brand {
+    .logo-wrap {
       display: flex;
       align-items: center;
-      gap: 10px;
+      gap: 8px;
+      cursor: pointer;
     }
 
-    .brand h1 {
-      font-family: 'Fredoka', sans-serif;
-      font-size: 1.35rem;
-      letter-spacing: 0.3px;
+    .logo-text {
+      font-size: 1.15rem;
+      font-weight: 700;
+      line-height: 1.05;
+      color: var(--ink);
     }
 
-    .pill-badge {
-      background: var(--sun);
-      border: 2px solid var(--ink);
+    .logo-text span {
+      display: block;
+      font-size: 0.68rem;
+      background: var(--sky-main);
+      border: 1.8px solid var(--ink);
       border-radius: 999px;
-      padding: 4px 10px;
+      padding: 1px 7px;
+      width: fit-content;
+      margin-top: 2px;
+    }
+
+    .nav-links {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .nav-btn {
+      font-family: inherit;
       font-size: 0.78rem;
       font-weight: 700;
-      box-shadow: var(--shadow-sm);
-    }
-
-    .mode-switch {
-      display: flex;
-      gap: 8px;
-    }
-
-    .btn {
-      font-family: 'Fredoka', sans-serif;
-      font-size: 0.9rem;
       border: 2px solid var(--ink);
       border-radius: 12px;
-      padding: 7px 12px;
-      background: var(--paper);
+      padding: 5px 9px;
+      background: var(--bg-cream);
       color: var(--ink);
       cursor: pointer;
-      box-shadow: var(--shadow-sm);
+      box-shadow: 2px 2px 0px var(--ink);
       transition: transform 0.1s ease, background 0.15s ease;
     }
 
-    .btn:active {
+    .nav-btn:active {
       transform: translate(2px, 2px);
       box-shadow: none;
     }
 
-    .btn.active {
-      background: var(--sky);
+    .nav-btn.active {
+      background: var(--yellow-main);
     }
 
-    .btn.warn {
-      background: var(--coral);
+    /* 2. 3D Podium + Cartoon Bus + Small Map Icon */
+    .stage-box {
+      position: relative;
+      background: linear-gradient(180deg, #E0F2FE 0%, #FFFDF7 72%);
+      border: var(--border);
+      border-radius: 24px;
+      padding: 16px 14px 18px;
+      box-shadow: var(--shadow);
+      overflow: hidden;
     }
 
-    .btn.ok {
-      background: var(--mint);
+    .stage-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 6px;
+      position: relative;
+      z-index: 3;
     }
 
-    /* Map */
-    #map {
-      height: 250px;
-      width: 100%;
-      border-radius: 15px;
-      border: 2px solid var(--ink);
+    .bus-chip {
+      background: var(--yellow-main);
+      border: 2.5px solid var(--ink);
+      border-radius: 14px;
+      padding: 4px 11px;
+      font-size: 0.88rem;
+      font-weight: 700;
+      box-shadow: var(--shadow-sm);
+    }
+
+    .map-mini-btn {
+      display: flex;
+      align-items: center;
+      gap: 5px;
+      background: var(--sky-main);
+      border: 2.5px solid var(--ink);
+      border-radius: 14px;
+      padding: 4px 10px;
+      font-family: inherit;
+      font-size: 0.82rem;
+      font-weight: 700;
+      color: var(--ink);
+      cursor: pointer;
+      box-shadow: var(--shadow-sm);
+      transition: transform 0.1s ease;
+    }
+
+    .map-mini-btn:active {
+      transform: translate(2px, 2px);
+      box-shadow: none;
+    }
+
+    .podium-scene {
+      position: relative;
+      height: 168px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: flex-end;
+      padding-bottom: 4px;
+    }
+
+    /* 3D Elliptical Podium */
+    .podium-3d {
+      position: relative;
+      width: 245px;
+      height: 58px;
       z-index: 1;
     }
 
-    .map-wrap {
-      padding: 10px;
+    .podium-base {
+      position: absolute;
+      bottom: 0;
+      left: 0;
+      width: 245px;
+      height: 40px;
+      background: linear-gradient(90deg, #7DD3FC 0%, #BAE6FD 55%, #38BDF8 100%);
+      border: 3px solid var(--ink);
+      border-radius: 50% / 100%;
+      box-shadow: 0 5px 0 var(--ink);
     }
 
-    /* Bus Progress Bar Section */
-    .progress-card {
-      padding: 16px;
+    .podium-top {
+      position: absolute;
+      top: 0;
+      left: 8px;
+      width: 229px;
+      height: 32px;
+      background: linear-gradient(180deg, #FEF9C3 0%, #FACC15 100%);
+      border: 3px solid var(--ink);
+      border-radius: 50%;
     }
 
-    .progress-top {
+    /* 3D Angled Cartoon Bus sitting on Podium */
+    .cartoon-bus-3d {
+      position: relative;
+      z-index: 2;
+      margin-bottom: -14px;
+      animation: busBob 2.4s ease-in-out infinite;
+      transform-origin: center bottom;
+    }
+
+    @keyframes busBob {
+      0%, 100% { transform: translateY(0px) rotate(-0.8deg); }
+      50% { transform: translateY(-5px) rotate(0.8deg); }
+    }
+
+    /* 3. Progress Bar with Animated Water / Sprinkles */
+    .progress-section {
+      background: var(--card-white);
+      border: var(--border);
+      border-radius: 22px;
+      padding: 14px;
+      box-shadow: var(--shadow);
+    }
+
+    .progress-meta {
       display: flex;
       justify-content: space-between;
-      align-items: baseline;
-      flex-wrap: wrap;
-      gap: 8px;
-      margin-bottom: 14px;
-    }
-
-    .bus-title {
-      font-family: 'Fredoka', sans-serif;
-      font-size: 1.25rem;
-      display: flex;
       align-items: center;
+      font-size: 0.9rem;
+      font-weight: 700;
+      margin-bottom: 12px;
       gap: 8px;
     }
 
-    .bus-no-tag {
-      background: var(--sun);
+    .eta-pill {
+      background: var(--sky-main);
       border: 2px solid var(--ink);
-      border-radius: 10px;
-      padding: 2px 9px;
-      font-size: 0.95rem;
+      border-radius: 12px;
+      padding: 3px 10px;
+      font-size: 0.82rem;
     }
 
-    .eta-text {
-      font-weight: 700;
-      font-size: 0.95rem;
-      background: var(--sky);
-      border: 2px solid var(--ink);
-      border-radius: 10px;
-      padding: 4px 10px;
-    }
-
-    .track-area {
+    .bar-wrapper {
       position: relative;
-      padding: 26px 8px 8px;
+      padding-top: 24px;
     }
 
-    .track-line {
-      height: 14px;
+    .moving-bus-pin {
+      position: absolute;
+      top: -2px;
+      left: 0%;
+      transform: translateX(-50%);
+      transition: left 0.45s cubic-bezier(0.22, 1, 0.36, 1);
+      z-index: 4;
+      pointer-events: none;
+    }
+
+    .water-bar-track {
+      position: relative;
+      height: 22px;
       width: 100%;
       background: #F1F5F9;
-      border: 2px solid var(--ink);
+      border: 2.8px solid var(--ink);
       border-radius: 999px;
       overflow: hidden;
     }
 
-    .track-fill {
+    .water-bar-fill {
+      position: relative;
       height: 100%;
-      width: 0%;
-      background: repeating-linear-gradient(
-        -45deg,
-        var(--sun),
-        var(--sun) 10px,
-        #FDE047 10px,
-        #FDE047 20px
-      );
-      transition: width 0.45s ease;
+      width: 35%;
+      background: linear-gradient(180deg, #FDE047 0%, #FACC15 100%);
+      border-right: 2.5px solid var(--ink);
+      transition: width 0.45s cubic-bezier(0.22, 1, 0.36, 1);
+      overflow: hidden;
     }
 
-    .bus-runner {
+    /* Animated water wave + sprinkles inside progress bar */
+    .water-wave {
       position: absolute;
-      top: 0px;
-      left: 0%;
-      transform: translateX(-50%);
-      transition: left 0.45s ease;
+      inset: 0;
+      background-image:
+        radial-gradient(circle at 12px 6px, rgba(255, 255, 255, 0.9) 2.3px, transparent 2.5px),
+        radial-gradient(circle at 26px 14px, rgba(125, 211, 252, 0.85) 2.5px, transparent 2.7px),
+        radial-gradient(circle at 40px 8px, rgba(255, 255, 255, 0.85) 1.8px, transparent 2px);
+      background-size: 48px 22px;
+      animation: waterFlow 1.4s linear infinite;
+    }
+
+    @keyframes waterFlow {
+      0% { background-position: 0px 0px, 0px 0px, 0px 0px; }
+      100% { background-position: 48px 0px, -48px 0px, 48px 0px; }
+    }
+
+    .bar-labels {
+      display: flex;
+      justify-content: space-between;
+      font-size: 0.78rem;
+      font-weight: 700;
+      margin-top: 7px;
+      color: #334155;
+    }
+
+    /* 4. Bottom 3 Cartoon Boxes (Skip Today + 2 More Cards) */
+    .bottom-cards {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 10px;
+    }
+
+    .mini-box {
+      background: var(--card-white);
+      border: var(--border);
+      border-radius: 18px;
+      padding: 11px 8px;
+      box-shadow: var(--shadow-sm);
       display: flex;
       flex-direction: column;
       align-items: center;
-      pointer-events: none;
+      justify-content: space-between;
+      text-align: center;
+      gap: 6px;
+      cursor: pointer;
+      transition: transform 0.1s ease, background 0.15s ease;
     }
 
-    .bus-mini-label {
+    .mini-box:active {
+      transform: translate(2px, 2px);
+      box-shadow: none;
+    }
+
+    .mini-box.skip-active {
+      background: var(--coral-soft);
+    }
+
+    .mini-box.board-box {
+      background: var(--yellow-soft);
+    }
+
+    .mini-box.notice-box {
+      background: #E0F2FE;
+    }
+
+    .mini-title {
+      font-size: 0.84rem;
+      font-weight: 700;
+      line-height: 1.15;
+    }
+
+    .mini-sub {
       font-size: 0.7rem;
-      font-weight: 800;
-      background: var(--ink);
-      color: #fff;
-      padding: 1px 6px;
-      border-radius: 6px;
-      margin-bottom: 1px;
-      white-space: nowrap;
-    }
-
-    .track-labels {
-      display: flex;
-      justify-content: space-between;
-      margin-top: 8px;
-      font-size: 0.82rem;
       font-weight: 600;
-      color: var(--muted);
+      color: #475569;
     }
 
-    /* Two-column grid below */
-    .grid-2 {
-      display: grid;
-      grid-template-columns: 1fr 1fr;
-      gap: 14px;
+    /* Detail Drawer / Panel below cards */
+    .info-drawer {
+      background: var(--card-white);
+      border: var(--border);
+      border-radius: 20px;
+      padding: 12px 14px;
+      box-shadow: var(--shadow-sm);
+      font-size: 0.84rem;
     }
 
-    @media (max-width: 680px) {
-      .grid-2 { grid-template-columns: 1fr; }
-    }
-
-    .section-card {
-      padding: 14px 16px;
-    }
-
-    .section-card h2 {
-      font-family: 'Fredoka', sans-serif;
-      font-size: 1.08rem;
-      margin-bottom: 10px;
+    .drawer-row {
       display: flex;
-      align-items: center;
       justify-content: space-between;
-    }
-
-    .student-row {
-      display: flex;
       align-items: center;
-      justify-content: space-between;
       gap: 8px;
-      padding: 9px 10px;
-      border: 2px solid var(--ink);
-      border-radius: 12px;
-      margin-bottom: 8px;
-      background: var(--paper);
+      margin-top: 8px;
     }
 
-    .student-row:last-child { margin-bottom: 0; }
-
-    .student-meta small {
-      display: block;
-      color: var(--muted);
-      font-size: 0.78rem;
-    }
-
-    .notice-item {
-      padding: 10px 12px;
-      border: 2px dashed var(--ink);
-      border-radius: 12px;
-      background: #FEF9C3;
-      margin-bottom: 8px;
-      font-size: 0.88rem;
-    }
-
-    .notice-form {
+    .sim-controls {
       display: flex;
       gap: 8px;
-      margin-top: 10px;
-    }
-
-    .input {
-      flex: 1;
-      border: 2px solid var(--ink);
-      border-radius: 10px;
-      padding: 7px 10px;
-      font-family: inherit;
-      font-size: 0.86rem;
-      background: #fff;
-    }
-
-    .sim-bar {
-      padding: 12px 16px;
-      display: flex;
+      justify-content: center;
       flex-wrap: wrap;
+    }
+
+    /* Map Modal */
+    .modal-backdrop {
+      display: none;
+      position: fixed;
+      inset: 0;
+      background: rgba(30, 41, 59, 0.55);
+      z-index: 999;
       align-items: center;
-      justify-content: space-between;
-      gap: 8px;
-      font-size: 0.85rem;
+      justify-content: center;
+      padding: 14px;
+    }
+
+    .modal-backdrop.open {
+      display: flex;
+    }
+
+    .modal-card {
+      width: 100%;
+      max-width: 430px;
+      background: var(--bg-cream);
+      border: 3px solid var(--ink);
+      border-radius: 24px;
+      padding: 14px;
+      box-shadow: 6px 6px 0px var(--ink);
+    }
+
+    #liveMap {
+      height: 240px;
+      width: 100%;
+      border-radius: 16px;
+      border: 2.5px solid var(--ink);
+      margin-top: 10px;
     }
   </style>
 </head>
 <body>
-  <div class="app">
-    <!-- Header -->
-    <header class="doodle-box">
-      <div class="brand">
-        <!-- Custom Doodle Bus SVG -->
-        <svg width="38" height="38" viewBox="0 0 44 44" fill="none">
-          <rect x="6" y="10" width="32" height="22" rx="6" fill="#FACC15" stroke="#1E293B" stroke-width="2.5"/>
-          <rect x="10" y="14" width="10" height="7" rx="2" fill="#BAE6FD" stroke="#1E293B" stroke-width="2"/>
-          <rect x="23" y="14" width="11" height="7" rx="2" fill="#BAE6FD" stroke="#1E293B" stroke-width="2"/>
-          <circle cx="13" cy="34" r="4" fill="#1E293B"/>
-          <circle cx="31" cy="34" r="4" fill="#1E293B"/>
-          <line x1="15" y1="5" x2="29" y2="5" stroke="#1E293B" stroke-width="2.5" stroke-linecap="round"/>
+  <div class="phone-frame">
+    <!-- Top Header: EasyBus Logo + HOME / NOTICE -->
+    <header class="top-nav">
+      <div class="logo-wrap" onclick="switchTab('home')">
+        <!-- Cartoon EasyBus Logo SVG -->
+        <svg width="42" height="42" viewBox="0 0 48 48" fill="none">
+          <circle cx="24" cy="24" r="21" fill="#BAE6FD" stroke="#1E293B" stroke-width="2.8"/>
+          <rect x="11" y="15" width="26" height="17" rx="5" fill="#FACC15" stroke="#1E293B" stroke-width="2.5"/>
+          <rect x="14" y="18" width="8" height="6" rx="1.5" fill="#FFFFFF" stroke="#1E293B" stroke-width="1.8"/>
+          <rect x="25" y="18" width="9" height="6" rx="1.5" fill="#FFFFFF" stroke="#1E293B" stroke-width="1.8"/>
+          <circle cx="17" cy="34" r="3.5" fill="#1E293B"/>
+          <circle cx="31" cy="34" r="3.5" fill="#1E293B"/>
         </svg>
-        <div>
-          <h1>DoodleBus</h1>
+        <div class="logo-text">
+          EasyBus
+          <span>School Bus</span>
         </div>
-        <span class="pill-badge" id="connBadge">Local Demo Mode</span>
       </div>
 
-      <div class="mode-switch">
-        <button class="btn active" id="btnParent" onclick="setRole('parent')">Parent / Student</button>
-        <button class="btn" id="btnDriver" onclick="setRole('driver')">Driver View</button>
-      </div>
+      <nav class="nav-links">
+        <button class="nav-btn active" id="tabHome" onclick="switchTab('home')">HOME</button>
+        <button class="nav-btn" id="tabNotice" onclick="switchTab('notice')">NOTICE</button>
+        <button class="nav-btn" onclick="openMapModal()">MAP</button>
+      </nav>
     </header>
 
-    <!-- Map -->
-    <div class="doodle-box map-wrap">
-      <div id="map"></div>
-    </div>
-
-    <!-- Bus Progress Bar -->
-    <section class="doodle-box progress-card">
-      <div class="progress-top">
-        <div class="bus-title">
-          <span class="bus-no-tag" id="busNoLabel">BUS-07</span>
-          <span id="routeLabel">Rampur → School Gate</span>
-        </div>
-        <div class="eta-text" id="etaLabel">10 min • 3.4 km door</div>
+    <!-- Main Stage: 3D Podium + 3D Cartoon Bus + Small Map Icon -->
+    <section class="stage-box">
+      <div class="stage-header">
+        <div class="bus-chip" id="busBadge">BUS-07 • 3.4 km</div>
+        <button class="map-mini-btn" onclick="openMapModal()" title="Live Map dekhein">
+          <!-- Small Map Icon SVG -->
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none">
+            <path d="M9 4L3 6.5V20L9 17.5L15 20L21 17.5V4L15 6.5L9 4Z" fill="#FFFFFF" stroke="#1E293B" stroke-width="2.2" stroke-linejoin="round"/>
+            <path d="M9 4V17.5M15 6.5V20" stroke="#1E293B" stroke-width="2"/>
+          </svg>
+          Map
+        </button>
       </div>
 
-      <div class="track-area">
-        <div class="bus-runner" id="busRunner">
-          <span class="bus-mini-label" id="runnerTag">BUS-07</span>
-          <svg width="34" height="26" viewBox="0 0 44 34" fill="none">
-            <rect x="3" y="4" width="38" height="22" rx="6" fill="#FACC15" stroke="#1E293B" stroke-width="2.8"/>
-            <rect x="8" y="8" width="11" height="7" rx="2" fill="#FFFFFF" stroke="#1E293B" stroke-width="2"/>
-            <rect x="22" y="8" width="13" height="7" rx="2" fill="#FFFFFF" stroke="#1E293B" stroke-width="2"/>
-            <circle cx="12" cy="28" r="4" fill="#1E293B"/>
-            <circle cx="32" cy="28" r="4" fill="#1E293B"/>
+      <div class="podium-scene">
+        <!-- 3D Cartoon Bus (Rear slightly back, front facing 3/4 view) -->
+        <div class="cartoon-bus-3d">
+          <svg width="190" height="118" viewBox="0 0 210 130" fill="none">
+            <!-- Rear 3D depth edge -->
+            <path d="M36 32 L152 24 L168 34 L52 43 Z" fill="#EAB308" stroke="#1E293B" stroke-width="3" stroke-linejoin="round"/>
+            <!-- Main 3D Bus Body -->
+            <path d="M36 32 L154 24 C166 23 174 30 175 42 L177 82 C177 89 172 94 164 95 L46 104 C37 105 31 99 30 90 L28 48 C28 39 31 33 36 32 Z" fill="#FACC15" stroke="#1E293B" stroke-width="3.2" stroke-linejoin="round"/>
+            <!-- Sky-blue roof stripe -->
+            <path d="M40 42 L174 33" stroke="#1E293B" stroke-width="2.5"/>
+            <path d="M41 44 L174 35 L175 43 L41 52 Z" fill="#BAE6FD" stroke="#1E293B" stroke-width="2.2"/>
+
+            <!-- Side & Front Cartoon Windows -->
+            <rect x="46" y="56" width="24" height="18" rx="4" fill="#E0F2FE" stroke="#1E293B" stroke-width="2.5"/>
+            <rect x="76" y="54" width="24" height="18" rx="4" fill="#E0F2FE" stroke="#1E293B" stroke-width="2.5"/>
+            <rect x="106" y="52" width="24" height="18" rx="4" fill="#E0F2FE" stroke="#1E293B" stroke-width="2.5"/>
+            <!-- Front angled windshield -->
+            <path d="M137 49 L161 47 C165 47 168 50 168 54 L169 70 L138 72 Z" fill="#BAE6FD" stroke="#1E293B" stroke-width="2.5"/>
+
+            <!-- Cute Cartoon Eyes on Front Windshield -->
+            <circle cx="149" cy="60" r="3.2" fill="#1E293B"/>
+            <circle cx="161" cy="59" r="3.2" fill="#1E293B"/>
+            <circle cx="148" cy="59" r="1.1" fill="#FFFFFF"/>
+            <circle cx="160" cy="58" r="1.1" fill="#FFFFFF"/>
+
+            <!-- Front Headlights & Bumper -->
+            <circle cx="143" cy="83" r="4.5" fill="#FEF9C3" stroke="#1E293B" stroke-width="2.3"/>
+            <circle cx="167" cy="81" r="4.5" fill="#FEF9C3" stroke="#1E293B" stroke-width="2.3"/>
+            <path d="M136 89 L174 86" stroke="#1E293B" stroke-width="3" stroke-linecap="round"/>
+
+            <!-- 3D Wheels -->
+            <ellipse cx="64" cy="102" rx="13" ry="14" fill="#1E293B"/>
+            <ellipse cx="64" cy="102" rx="6" ry="7" fill="#BAE6FD" stroke="#1E293B" stroke-width="2"/>
+
+            <ellipse cx="152" cy="95" rx="13" ry="14" fill="#1E293B"/>
+            <ellipse cx="152" cy="95" rx="6" ry="7" fill="#BAE6FD" stroke="#1E293B" stroke-width="2"/>
           </svg>
         </div>
 
-        <div class="track-line">
-          <div class="track-fill" id="trackFill"></div>
-        </div>
-
-        <div class="track-labels">
-          <span>Route Start</span>
-          <span id="progressPctLabel">0% approached</span>
-          <span>Aapka Stop 📍</span>
+        <!-- 3D Podium -->
+        <div class="podium-3d">
+          <div class="podium-base"></div>
+          <div class="podium-top"></div>
         </div>
       </div>
     </section>
 
-    <!-- Skip Today + Notices -->
-    <div class="grid-2">
-      <section class="doodle-box section-card">
-        <h2>
-          <span>Skip Today</span>
-          <span class="pill-badge" id="boardingCount">Boarding: 1</span>
-        </h2>
-        <div id="studentsList"></div>
-      </section>
-
-      <section class="doodle-box section-card">
-        <h2>
-          <span>School Notices</span>
-          <span>📌</span>
-        </h2>
-        <div id="noticesList"></div>
-        <div class="notice-form">
-          <input class="input" id="noticeInput" type="text" placeholder="Naya notice likhein..." />
-          <button class="btn ok" onclick="addNotice()">Post</button>
-        </div>
-      </section>
-    </div>
-
-    <!-- Driver / Testing Controls -->
-    <section class="doodle-box sim-bar">
-      <div>
-        <strong>Test / Driver Controls:</strong> Bus ko stop ke paas move karke progress bar dekho
+    <!-- Progress Bar with Water/Sprinkle Animation -->
+    <section class="progress-section">
+      <div class="progress-meta">
+        <span id="barTitle">Bus Stop Aane Mein</span>
+        <span class="eta-pill" id="etaPill">10 min • 3.4 km</span>
       </div>
-      <div style="display:flex; gap:8px; flex-wrap:wrap;">
-        <button class="btn" onclick="stepBusCloser()">Move Bus Closer (-0.6 km)</button>
-        <button class="btn" onclick="resetBus()">Reset (3.4 km)</button>
+
+      <div class="bar-wrapper">
+        <div class="moving-bus-pin" id="movingBusPin">
+          <svg width="34" height="24" viewBox="0 0 40 28" fill="none">
+            <rect x="3" y="4" width="34" height="17" rx="5" fill="#FACC15" stroke="#1E293B" stroke-width="2.5"/>
+            <rect x="8" y="8" width="9" height="6" rx="1.5" fill="#BAE6FD" stroke="#1E293B" stroke-width="1.8"/>
+            <rect x="21" y="8" width="11" height="6" rx="1.5" fill="#BAE6FD" stroke="#1E293B" stroke-width="1.8"/>
+            <circle cx="11" cy="23" r="3.5" fill="#1E293B"/>
+            <circle cx="29" cy="23" r="3.5" fill="#1E293B"/>
+          </svg>
+        </div>
+
+        <div class="water-bar-track">
+          <div class="water-bar-fill" id="waterBarFill">
+            <div class="water-wave"></div>
+          </div>
+        </div>
+
+        <div class="bar-labels">
+          <span>Ghar / Start</span>
+          <span id="pctText">25%</span>
+          <span>Stop 📍</span>
+        </div>
+      </div>
+    </section>
+
+    <!-- Bottom 3 Boxes: Skip Today + 2 More Cards -->
+    <section class="bottom-cards">
+      <div class="mini-box" id="skipCard" onclick="toggleSkipToday()">
+        <div style="font-size:1.25rem;">✋</div>
+        <div class="mini-title" id="skipTitle">Skip Today</div>
+        <div class="mini-sub" id="skipSub">Tap to skip</div>
+      </div>
+
+      <div class="mini-box board-box" onclick="showInfo('driver')">
+        <div style="font-size:1.25rem;">🚌</div>
+        <div class="mini-title">Boarding</div>
+        <div class="mini-sub" id="boardingSub">1 Bachha Ready</div>
+      </div>
+
+      <div class="mini-box notice-box" onclick="switchTab('notice')">
+        <div style="font-size:1.25rem;">📌</div>
+        <div class="mini-title">Notice</div>
+        <div class="mini-sub" id="noticeSub">1 Naya Note</div>
+      </div>
+    </section>
+
+    <!-- Dynamic Info Box (Notices / Driver Info / Controls) -->
+    <section class="info-drawer" id="infoDrawer">
+      <div id="drawerContent">
+        <strong>📌 Notice:</strong> Kal subah bus stop par 5 minute pehle aayegi.
+      </div>
+      <div class="drawer-row">
+        <div class="sim-controls">
+          <button class="nav-btn" onclick="moveBusCloser()">Bus Aage Badhao</button>
+          <button class="nav-btn" onclick="resetBusSim()">Reset</button>
+        </div>
       </div>
     </section>
   </div>
 
+  <!-- Map Popup Modal -->
+  <div class="modal-backdrop" id="mapModal">
+    <div class="modal-card">
+      <div style="display:flex; justify-content:space-between; align-items:center;">
+        <strong>🗺️ Live Bus Map (BUS-07)</strong>
+        <button class="nav-btn" onclick="closeMapModal()">Band Karein ✕</button>
+      </div>
+      <div id="liveMap"></div>
+    </div>
+  </div>
+
   <script>
     // =========================================================
-    // 1. SUPABASE CONFIG (Apni values yahan paste karein)
+    // Optional Supabase Config (Apni keys baad mein daal sakte hain)
     // =========================================================
     const SUPABASE_URL = "YOUR_SUPABASE_URL";
     const SUPABASE_ANON_KEY = "YOUR_SUPABASE_ANON_KEY";
     const BUS_NUMBER = "BUS-07";
+    const TOTAL_KM = 3.4;
 
-    const hasSupabase =
-      SUPABASE_URL.startsWith("https://") && !SUPABASE_ANON_KEY.includes("YOUR_");
+    const sb =
+      SUPABASE_URL.startsWith("https://") && !SUPABASE_ANON_KEY.includes("YOUR_")
+        ? window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY)
+        : null;
 
-    const sb = hasSupabase ? window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY) : null;
+    let distanceKm = TOTAL_KM;
+    let skipToday = false;
+    let mapInstance = null;
 
-    if (hasSupabase) {
-      document.getElementById("connBadge").textContent = "Supabase Live";
-      document.getElementById("connBadge").style.background = "#86EFAC";
+    function updateProgressUI() {
+      const clamped = Math.max(0, Math.min(TOTAL_KM, distanceKm));
+      const pct = Math.round(((TOTAL_KM - clamped) / TOTAL_KM) * 100);
+      const mins = clamped <= 0.1 ? 0 : Math.max(1, Math.round((clamped / TOTAL_KM) * 10));
+
+      document.getElementById("busBadge").textContent = `${BUS_NUMBER} • ${clamped.toFixed(1)} km`;
+      document.getElementById("etaPill").textContent =
+        clamped <= 0.1 ? "Stop Par! 🚌" : `${mins} min • ${clamped.toFixed(1)} km`;
+
+      document.getElementById("waterBarFill").style.width = `${pct}%`;
+      document.getElementById("movingBusPin").style.left = `${pct}%`;
+      document.getElementById("pctText").textContent = `${pct}%`;
     }
 
-    // =========================================================
-    // 2. APP STATE
-    // =========================================================
-    const TOTAL_DISTANCE_KM = 3.4;
-    let role = "parent";
+    function toggleSkipToday() {
+      skipToday = !skipToday;
+      const card = document.getElementById("skipCard");
+      const title = document.getElementById("skipTitle");
+      const sub = document.getElementById("skipSub");
+      const boardSub = document.getElementById("boardingSub");
 
-    let busState = {
-      bus_number: BUS_NUMBER,
-      route_name: "Rampur → School Gate",
-      lat: 26.8650,
-      lng: 80.9350,
-      stop_lat: 26.8467,
-      stop_lng: 80.9462,
-      distance_km: 3.4,
-      eta_minutes: 10
-    };
+      card.classList.toggle("skip-active", skipToday);
+      title.textContent = skipToday ? "Skipped!" : "Skip Today";
+      sub.textContent = skipToday ? "Aaj nahi jayega" : "Tap to skip";
+      boardSub.textContent = skipToday ? "0 Bachha Ready" : "1 Bachha Ready";
 
-    let students = [
-      { id: "1", student_name: "Aarav Verma", stop_name: "Rampur Chauraha", skip_today: false, reason: "Regular" },
-      { id: "2", student_name: "Ananya Tiwari", stop_name: "Mandir Mor", skip_today: true, reason: "Parent drop today" }
-    ];
-
-    let notices = [
-      { id: "n1", title: "Route Update", message: "Subah bus stop par horn ke bajaye app alert bhi aayega." }
-    ];
-
-    // =========================================================
-    // 3. LEAFLET MAP SETUP
-    // =========================================================
-    const map = L.map("map").setView([busState.lat, busState.lng], 14);
-    L.tileLayer("https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png", {
-      attribution: "&copy; OpenStreetMap"
-    }).addTo(map);
-
-    const busIcon = L.divIcon({
-      className: "",
-      html: `<div style="background:#FACC15;border:2.5px solid #1E293B;border-radius:10px;padding:3px 7px;font-family:Fredoka,sans-serif;font-weight:700;font-size:12px;box-shadow:2px 2px 0 #1E293B;white-space:nowrap;">🚌 ${BUS_NUMBER}</div>`,
-      iconSize: [70, 28],
-      iconAnchor: [35, 14]
-    });
-
-    const stopIcon = L.divIcon({
-      className: "",
-      html: `<div style="background:#86EFAC;border:2.5px solid #1E293B;border-radius:10px;padding:3px 7px;font-family:Fredoka,sans-serif;font-weight:700;font-size:12px;box-shadow:2px 2px 0 #1E293B;white-space:nowrap;">📍 Stop</div>`,
-      iconSize: [60, 28],
-      iconAnchor: [30, 14]
-    });
-
-    const busMarker = L.marker([busState.lat, busState.lng], { icon: busIcon }).addTo(map);
-    const stopMarker = L.marker([busState.stop_lat, busState.stop_lng], { icon: stopIcon }).addTo(map);
-    const routeLine = L.polyline(
-      [
-        [busState.lat, busState.lng],
-        [busState.stop_lat, busState.stop_lng]
-      ],
-      { color: "#1E293B", weight: 3, dashArray: "6, 8" }
-    ).addTo(map);
-
-    // =========================================================
-    // 4. RENDER FUNCTIONS
-    // =========================================================
-    function renderBusProgress() {
-      const dist = Math.max(0, Number(busState.distance_km));
-      const pct = Math.min(100, Math.max(0, Math.round(((TOTAL_DISTANCE_KM - dist) / TOTAL_DISTANCE_KM) * 100)));
-      const eta = dist <= 0.1 ? 0 : Math.max(1, Math.round((dist / TOTAL_DISTANCE_KM) * 10));
-
-      document.getElementById("busNoLabel").textContent = busState.bus_number;
-      document.getElementById("runnerTag").textContent = busState.bus_number;
-      document.getElementById("routeLabel").textContent = busState.route_name;
-
-      document.getElementById("etaLabel").textContent =
-        dist <= 0.15
-          ? "Bus stop par pahunch gayi! 🚌"
-          : `${eta} min • ${dist.toFixed(1)} km door`;
-
-      document.getElementById("trackFill").style.width = `${pct}%`;
-      document.getElementById("busRunner").style.left = `${pct}%`;
-      document.getElementById("progressPctLabel").textContent = `${pct}% raasta poora`;
-
-      // Move map marker smoothly toward stop
-      const t = pct / 100;
-      const curLat = busState.lat + (busState.stop_lat - busState.lat) * t;
-      const curLng = busState.lng + (busState.stop_lng - busState.lng) * t;
-      busMarker.setLatLng([curLat, curLng]);
-      routeLine.setLatLngs([
-        [curLat, curLng],
-        [busState.stop_lat, busState.stop_lng]
-      ]);
-    }
-
-    function renderStudents() {
-      const list = document.getElementById("studentsList");
-      list.innerHTML = "";
-
-      const boarding = students.filter((s) => !s.skip_today).length;
-      document.getElementById("boardingCount").textContent = `Boarding: ${boarding}/${students.length}`;
-
-      students.forEach((s) => {
-        const row = document.createElement("div");
-        row.className = "student-row";
-
-        const statusBadge = s.skip_today
-          ? `<span style="color:#B91C1C;font-weight:700;">Skipped Today</span>`
-          : `<span style="color:#15803D;font-weight:700;">Will Board</span>`;
-
-        row.innerHTML = `
-          <div class="student-meta">
-            <strong>${s.student_name}</strong> • ${statusBadge}
-            <small>Stop: ${s.stop_name} ${s.reason ? `• ${s.reason}` : ""}</small>
-          </div>
-          <button class="btn ${s.skip_today ? "ok" : "warn"}" onclick="toggleSkip('${s.id}')">
-            ${s.skip_today ? "Undo Skip" : "Skip Today"}
-          </button>
-        `;
-        list.appendChild(row);
-      });
-    }
-
-    function renderNotices() {
-      const list = document.getElementById("noticesList");
-      list.innerHTML = "";
-      notices.forEach((n) => {
-        const div = document.createElement("div");
-        div.className = "notice-item";
-        div.innerHTML = `<strong>${n.title}:</strong> ${n.message}`;
-        list.appendChild(div);
-      });
-    }
-
-    // =========================================================
-    // 5. ACTIONS + SUPABASE SYNC
-    // =========================================================
-    async function toggleSkip(id) {
-      const target = students.find((s) => String(s.id) === String(id));
-      if (!target) return;
-      target.skip_today = !target.skip_today;
-      target.reason = target.skip_today ? "Skipped via app today" : "Regular";
-      renderStudents();
+      document.getElementById("drawerContent").innerHTML = skipToday
+        ? `<strong>✋ Aaj Skip Kiya:</strong> Driver ko inform ho gaya ki bachha aaj bus se nahi jayega.`
+        : `<strong>🚌 Regular Trip:</strong> Bachha aaj bus stop par taiyar rahega.`;
 
       if (sb) {
-        await sb
-          .from("student_skips")
-          .update({ skip_today: target.skip_today, reason: target.reason, updated_at: new Date().toISOString() })
-          .eq("id", id);
-      }
-    }
-
-    async function addNotice() {
-      const input = document.getElementById("noticeInput");
-      const text = input.value.trim();
-      if (!text) return;
-
-      const newNotice = { id: String(Date.now()), title: "School Notice", message: text };
-      notices = [newNotice, ...notices];
-      input.value = "";
-      renderNotices();
-
-      if (sb) {
-        await sb.from("notices").insert({
+        sb.from("student_skips").upsert({
           bus_number: BUS_NUMBER,
-          title: "School Notice",
-          message: text
+          student_name: "Student 1",
+          stop_name: "Main Stop",
+          skip_today: skipToday,
+          updated_at: new Date().toISOString()
         });
       }
     }
 
-    async function stepBusCloser() {
-      busState.distance_km = Math.max(0, Number((busState.distance_km - 0.6).toFixed(1)));
-      busState.eta_minutes = Math.max(0, Math.round((busState.distance_km / TOTAL_DISTANCE_KM) * 10));
-      renderBusProgress();
+    function switchTab(tab) {
+      document.getElementById("tabHome").classList.toggle("active", tab === "home");
+      document.getElementById("tabNotice").classList.toggle("active", tab === "notice");
 
-      if (sb) {
-        await sb
-          .from("buses")
-          .update({
-            distance_km: busState.distance_km,
-            eta_minutes: busState.eta_minutes,
-            updated_at: new Date().toISOString()
-          })
-          .eq("bus_number", BUS_NUMBER);
+      if (tab === "notice") {
+        document.getElementById("drawerContent").innerHTML =
+          `<strong>📌 School Notice:</strong> Barish ya gaon ki sadak kaam ke dauran bus stop ke paas se alert milega.`;
+      } else {
+        document.getElementById("drawerContent").innerHTML =
+          `<strong>🏠 Home View:</strong> 3D podium par bus aur neeche animated bar se time dekhein.`;
       }
     }
 
-    async function resetBus() {
-      busState.distance_km = TOTAL_DISTANCE_KM;
-      busState.eta_minutes = 10;
-      renderBusProgress();
-
-      if (sb) {
-        await sb
-          .from("buses")
-          .update({
-            distance_km: busState.distance_km,
-            eta_minutes: busState.eta_minutes,
-            updated_at: new Date().toISOString()
-          })
-          .eq("bus_number", BUS_NUMBER);
+    function showInfo(type) {
+      if (type === "driver") {
+        document.getElementById("drawerContent").innerHTML =
+          `<strong>🚌 Driver & Stop Status:</strong> ${
+            skipToday ? "Is stop par koi nahi chadhega (Skip Today on)." : "1 bachha is stop par wait karega."
+          }`;
       }
     }
 
-    function setRole(nextRole) {
-      role = nextRole;
-      document.getElementById("btnParent").classList.toggle("active", role === "parent");
-      document.getElementById("btnDriver").classList.toggle("active", role === "driver");
+    function moveBusCloser() {
+      distanceKm = Math.max(0, Number((distanceKm - 0.7).toFixed(1)));
+      updateProgressUI();
     }
 
-    // Load initial data + subscribe to realtime if Supabase configured
-    async function initData() {
-      if (!sb) {
-        renderBusProgress();
-        renderStudents();
-        renderNotices();
-        return;
-      }
-
-      const [{ data: busData }, { data: skipData }, { data: noticeData }] = await Promise.all([
-        sb.from("buses").select("*").eq("bus_number", BUS_NUMBER).single(),
-        sb.from("student_skips").select("*").eq("bus_number", BUS_NUMBER),
-        sb.from("notices").select("*").order("created_at", { ascending: false }).limit(5)
-      ]);
-
-      if (busData) busState = busData;
-      if (skipData && skipData.length) students = skipData;
-      if (noticeData && noticeData.length) notices = noticeData;
-
-      renderBusProgress();
-      renderStudents();
-      renderNotices();
-
-      sb.channel("bus-realtime")
-        .on("postgres_changes", { event: "*", schema: "public", table: "buses" }, (payload) => {
-          if (payload.new && payload.new.bus_number === BUS_NUMBER) {
-            busState = payload.new;
-            renderBusProgress();
-          }
-        })
-        .on("postgres_changes", { event: "*", schema: "public", table: "student_skips" }, async () => {
-          const { data } = await sb.from("student_skips").select("*").eq("bus_number", BUS_NUMBER);
-          if (data) {
-            students = data;
-            renderStudents();
-          }
-        })
-        .on("postgres_changes", { event: "INSERT", schema: "public", table: "notices" }, (payload) => {
-          notices = [payload.new, ...notices];
-          renderNotices();
-        })
-        .subscribe();
+    function resetBusSim() {
+      distanceKm = TOTAL_KM;
+      updateProgressUI();
     }
 
-    initData();
+    function openMapModal() {
+      document.getElementById("mapModal").classList.add("open");
+      setTimeout(() => {
+        if (!mapInstance) {
+          mapInstance = L.map("liveMap").setView([25.3176, 82.9739], 13);
+          L.tileLayer("https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png", {
+            attribution: "&copy; OpenStreetMap"
+          }).addTo(mapInstance);
+          L.marker([25.3176, 82.9739]).addTo(mapInstance).bindPopup("🚌 BUS-07 Live").openPopup();
+        } else {
+          mapInstance.invalidateSize();
+        }
+      }, 60);
+    }
+
+    function closeMapModal() {
+      document.getElementById("mapModal").classList.remove("open");
+    }
+
+    updateProgressUI();
   </script>
 </body>
 </html>
