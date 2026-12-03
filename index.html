@@ -5,6 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>EasyBus App Canvas - Live GPS & Geofencing</title>
   <meta name="description" content="EasyBus live GPS & dual-device geofencing tracker for Atharv" />
+  <link rel="icon" href="data:," />
 
   <!-- Google Fonts: Inter fallback/weights -->
   <link rel="preconnect" href="https://fonts.googleapis.com" />
@@ -17,7 +18,7 @@
   <!-- Leaflet CSS for Interactive Live Geofence Map -->
   <link
     rel="stylesheet"
-    href="https://cdn.jsdelivr.net/npm/leaflet@1.9.4/dist/leaflet.css"
+    href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css"
     crossorigin=""
   />
 
@@ -27,34 +28,33 @@
   <!-- React 18 & ReactDOM 18 with automatic CDN fallback -->
   <script
     crossorigin
-    src="https://cdn.jsdelivr.net/npm/react@18.3.1/umd/react.production.min.js"
+    src="https://unpkg.com/react@18.3.1/umd/react.production.min.js"
     onerror="this.onerror=null;this.src='https://cdnjs.cloudflare.com/ajax/libs/react/18.3.1/umd/react.production.min.js';"
   ></script>
   <script
     crossorigin
-    src="https://cdn.jsdelivr.net/npm/react-dom@18.3.1/umd/react.production.min.js"
-    onerror="this.onerror=null;this.src='https://cdnjs.cloudflare.com/ajax/libs/react/18.3.1/umd/react.production.min.js';"
+    src="https://unpkg.com/react-dom@18.3.1/umd/react-dom.production.min.js"
+    onerror="this.onerror=null;this.src='https://cdnjs.cloudflare.com/ajax/libs/react/18.3.1/umd/react-dom.production.min.js';"
   ></script>
 
   <!-- Babel Standalone with automatic CDN fallback -->
   <script
     crossorigin
-    src="https://cdn.jsdelivr.net/npm/@babel/standalone@7.25.6/babel.min.js"
+    src="https://unpkg.com/@babel/standalone@7.25.6/babel.min.js"
     onerror="this.onerror=null;this.src='https://cdnjs.cloudflare.com/ajax/libs/babel-standalone/7.25.6/babel.min.js';"
   ></script>
 
   <!-- Leaflet JS with automatic CDN fallback -->
   <script
     crossorigin
-    src="https://cdn.jsdelivr.net/npm/leaflet@1.9.4/dist/leaflet.js"
-    onerror="this.onerror=null;this.src='https://unpkg.com/leaflet@1.9.4/dist/leaflet.js';"
+    src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"
+    onerror="this.onerror=null;this.src='https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.js';"
   ></script>
 
   <!-- Supabase JS v2 for Dual-Phone Live Sync -->
   <script
     crossorigin
-    src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.min.js"
-    onerror="this.onerror=null;this.src='https://unpkg.com/@supabase/supabase-js@2/dist/umd/supabase.min.js';"
+    src="https://unpkg.com/@supabase/supabase-js@2/dist/umd/supabase.min.js"
   ></script>
 
   <!-- Tone.js for Geofence Chime Alerts -->
