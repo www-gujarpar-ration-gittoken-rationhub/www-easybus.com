@@ -3,712 +3,2345 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>EasyBus — School Bus Tracker</title>
+  <title>EasyBus App Canvas - Live GPS & Geofencing</title>
+  <meta name="description" content="EasyBus live GPS & dual-device geofencing tracker for Atharv" />
 
-  <!-- Shantell Sans Font -->
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Shantell+Sans:ital,wght@0,300..800;1,300..800&display=swap" rel="stylesheet">
+  <!-- Google Fonts: Inter fallback/weights -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=Inter:ital,wght@0,300;0,400;0,500;0,600;0,700;0,800;0,900;1,300;1,400;1,600&display=swap"
+    rel="stylesheet"
+  />
 
-  <!-- Leaflet Map -->
-  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
-  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+  <!-- Leaflet CSS for Interactive Live Geofence Map -->
+  <link
+    rel="stylesheet"
+    href="https://cdn.jsdelivr.net/npm/leaflet@1.9.4/dist/leaflet.css"
+    crossorigin=""
+  />
 
-  <!-- Supabase JS v2 -->
-  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+
+  <!-- React 18 & ReactDOM 18 with automatic CDN fallback -->
+  <script
+    crossorigin
+    src="https://cdn.jsdelivr.net/npm/react@18.3.1/umd/react.production.min.js"
+    onerror="this.onerror=null;this.src='https://cdnjs.cloudflare.com/ajax/libs/react/18.3.1/umd/react.production.min.js';"
+  ></script>
+  <script
+    crossorigin
+    src="https://cdn.jsdelivr.net/npm/react-dom@18.3.1/umd/react.production.min.js"
+    onerror="this.onerror=null;this.src='https://cdnjs.cloudflare.com/ajax/libs/react/18.3.1/umd/react.production.min.js';"
+  ></script>
+
+  <!-- Babel Standalone with automatic CDN fallback -->
+  <script
+    crossorigin
+    src="https://cdn.jsdelivr.net/npm/@babel/standalone@7.25.6/babel.min.js"
+    onerror="this.onerror=null;this.src='https://cdnjs.cloudflare.com/ajax/libs/babel-standalone/7.25.6/babel.min.js';"
+  ></script>
+
+  <!-- Leaflet JS with automatic CDN fallback -->
+  <script
+    crossorigin
+    src="https://cdn.jsdelivr.net/npm/leaflet@1.9.4/dist/leaflet.js"
+    onerror="this.onerror=null;this.src='https://unpkg.com/leaflet@1.9.4/dist/leaflet.js';"
+  ></script>
+
+  <!-- Supabase JS v2 for Dual-Phone Live Sync -->
+  <script
+    crossorigin
+    src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.min.js"
+    onerror="this.onerror=null;this.src='https://unpkg.com/@supabase/supabase-js@2/dist/umd/supabase.min.js';"
+  ></script>
+
+  <!-- Tone.js for Geofence Chime Alerts -->
+  <script
+    crossorigin
+    src="https://cdnjs.cloudflare.com/ajax/libs/tone/14.8.49/Tone.js"
+  ></script>
 
   <style>
-    :root {
-      --white-bg: #FFFFFF;
-      --ink-black: #0B1120;
-      --ink-sub: #334155;
-      --red-bar: #EF4444;
-      --red-deep: #DC2626;
-      --pink-anim: #F472B6;
-      --pink-light: #FBCFE8;
-      --pop-shadow:
-        0 14px 26px rgba(15, 23, 42, 0.13),
-        0 4px 10px rgba(14, 165, 233, 0.12),
-        inset 0 1.5px 1px rgba(255, 255, 255, 0.95);
+    /* सिर्फ नाम (Atharv) के लिए Coolvetica */
+    @font-face {
+      font-family: 'Coolvetica';
+      src: url('./Coolvetica Rg.otf') format('opentype');
+      font-weight: normal;
+      font-style: normal;
+      font-display: swap;
     }
 
-    * {
+    /* Local Shantell Sans (Notice Board Font) */
+    @font-face {
+      font-family: 'Shantell Sans';
+      src: url('./ShantellSans-Light.ttf') format('truetype');
+      font-weight: 300;
+      font-style: normal;
+      font-display: swap;
+    }
+
+    @font-face {
+      font-family: 'Shantell Sans';
+      src: url('./ShantellSans-Regular.ttf') format('truetype');
+      font-weight: 400;
+      font-style: normal;
+      font-display: swap;
+    }
+
+    @font-face {
+      font-family: 'Shantell Sans';
+      src: url('./ShantellSans-Italic.ttf') format('truetype');
+      font-weight: 400;
+      font-style: italic;
+      font-display: swap;
+    }
+
+    @font-face {
+      font-family: 'Shantell Sans';
+      src: url('./ShantellSans-Medium.ttf') format('truetype');
+      font-weight: 500;
+      font-style: normal;
+      font-display: swap;
+    }
+
+    @font-face {
+      font-family: 'Shantell Sans';
+      src: url('./ShantellSans-SemiBold.ttf') format('truetype');
+      font-weight: 600;
+      font-style: normal;
+      font-display: swap;
+    }
+
+    @font-face {
+      font-family: 'Shantell Sans';
+      src: url('./ShantellSans-Bold.ttf') format('truetype');
+      font-weight: 700;
+      font-style: normal;
+      font-display: swap;
+    }
+
+    @font-face {
+      font-family: 'Shantell Sans';
+      src: url('./ShantellSans-ExtraBold.ttf') format('truetype');
+      font-weight: 800;
+      font-style: normal;
+      font-display: swap;
+    }
+
+    /* Local Inter Hierarchy Fonts */
+    @font-face {
+      font-family: 'Inter';
+      src: url('./Inter_28pt-Light.ttf') format('truetype');
+      font-weight: 300;
+      font-style: normal;
+      font-display: swap;
+    }
+
+    @font-face {
+      font-family: 'Inter';
+      src: url('./Inter_28pt-Italic.ttf') format('truetype');
+      font-weight: 400;
+      font-style: italic;
+      font-display: swap;
+    }
+
+    @font-face {
+      font-family: 'Inter';
+      src: url('./Inter-Italic-VariableFont_opsz,wght.ttf') format('truetype');
+      font-weight: 100 900;
+      font-style: italic;
+      font-display: swap;
+    }
+
+    @font-face {
+      font-family: 'Inter';
+      src: url('./Inter_24pt-Black.ttf') format('truetype');
+      font-weight: 900;
+      font-style: normal;
+      font-display: swap;
+    }
+
+    *, *::before, *::after {
       box-sizing: border-box;
       margin: 0;
       padding: 0;
-      font-family: 'Shantell Sans', cursive, sans-serif;
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
     }
 
     body {
       min-height: 100vh;
-      background-color: var(--white-bg);
-      background-image:
-        radial-gradient(circle at 0% 35%, rgba(56, 189, 248, 0.24) 0%, transparent 46%),
-        radial-gradient(circle at 100% 60%, rgba(125, 211, 252, 0.26) 0%, transparent 48%),
-        radial-gradient(circle at 50% 100%, rgba(186, 230, 253, 0.22) 0%, transparent 52%),
-        radial-gradient(rgba(15, 23, 42, 0.035) 0.8px, transparent 0.8px);
-      background-size: 100% 100%, 100% 100%, 100% 100%, 6px 6px;
-      color: var(--ink-black);
-      padding: 18px 14px 30px;
-      display: flex;
-      justify-content: center;
+      width: 100%;
+      background: #eef2f7;
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+      font-weight: 400;
       overflow-x: hidden;
     }
 
-    .app-wrap {
-      width: 100%;
-      max-width: 440px;
-      display: flex;
-      flex-direction: column;
-      gap: 18px;
+    .notice-shantell-font {
+      font-family: 'Shantell Sans', 'Inter', cursive, sans-serif !important;
     }
 
-    /* Clean Borderless Header */
-    .header-clean {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 10px;
-      padding: 4px 4px;
+    .type-display-black {
+      font-family: 'Inter', sans-serif;
+      font-weight: 900;
+      letter-spacing: -0.02em;
     }
 
-    .brand-clean {
-      display: flex;
-      align-items: center;
-      gap: 8px;
-      cursor: pointer;
-      user-select: none;
-    }
-
-    .brand-name {
-      font-size: 1.32rem;
-      font-weight: 800;
-      color: var(--ink-black);
-    }
-
-    .nav-clean {
-      display: flex;
-      align-items: center;
-      gap: 12px;
-    }
-
-    .nav-link-btn {
-      background: transparent;
-      border: none;
-      font-size: 0.88rem;
+    .type-heading-bold {
+      font-family: 'Inter', sans-serif;
       font-weight: 700;
-      color: var(--ink-black);
-      cursor: pointer;
-      padding: 4px 2px;
-      position: relative;
-      transition: transform 0.15s ease, color 0.15s ease;
+      letter-spacing: -0.015em;
     }
 
-    .nav-link-btn:active {
-      transform: scale(0.96);
-    }
-
-    .nav-link-btn.is-active {
-      color: #E11D48;
-      text-shadow:
-        0 0 12px rgba(244, 114, 182, 0.85),
-        0 0 20px rgba(251, 207, 232, 0.75);
-    }
-
-    .nav-link-btn.is-active::after {
-      content: "";
-      position: absolute;
-      left: 0;
-      right: 0;
-      bottom: -3px;
-      height: 3.5px;
-      border-radius: 999px;
-      background: linear-gradient(90deg, #F472B6, #EF4444, #F472B6);
-      box-shadow: 0 0 10px rgba(244, 114, 182, 0.85);
-    }
-
-    /* 3D Podium + Yellow Bus Stage */
-    .podium-hero {
-      position: relative;
-      padding: 6px 4px 8px;
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-    }
-
-    .hero-meta-row {
-      width: 100%;
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      margin-bottom: 6px;
-      padding: 0 2px;
-    }
-
-    .bus-tag-soft {
-      font-size: 0.84rem;
-      font-weight: 700;
-      color: var(--ink-black);
-    }
-
-    .map-icon-trigger {
-      display: inline-flex;
-      align-items: center;
-      gap: 5px;
-      background: linear-gradient(145deg, rgba(255, 255, 255, 0.96), rgba(224, 242, 254, 0.88));
-      border: 1px solid rgba(125, 211, 252, 0.8);
-      border-radius: 999px;
-      padding: 5px 12px;
-      font-size: 0.78rem;
-      font-weight: 700;
-      color: var(--ink-black);
-      cursor: pointer;
-      box-shadow: 0 6px 14px rgba(14, 165, 233, 0.16), inset 0 1px 1px #FFFFFF;
-      transition: transform 0.14s ease;
-    }
-
-    .map-icon-trigger:hover {
-      transform: translateY(-2px);
-    }
-
-    .scene-3d {
-      position: relative;
-      width: 290px;
-      height: 215px;
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      justify-content: flex-end;
-    }
-
-    .bus-photo-3d {
-      position: relative;
-      z-index: 3;
-      width: 174px;
-      height: auto;
-      margin-bottom: -16px;
-      border-radius: 18px;
-      mix-blend-mode: multiply;
-      filter: drop-shadow(0 14px 16px rgba(15, 23, 42, 0.24));
-      animation: busGentleBob 3s ease-in-out infinite;
-    }
-
-    @keyframes busGentleBob {
-      0%, 100% { transform: translateY(0px); }
-      50% { transform: translateY(-5px); }
-    }
-
-    /* Upgraded Multi-Tier 3D Podium */
-    .podium-3d-upgraded {
-      position: relative;
-      width: 264px;
-      height: 74px;
-      z-index: 2;
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      justify-content: flex-end;
-    }
-
-    .podium-ground-shadow {
-      position: absolute;
-      bottom: -4px;
-      width: 256px;
-      height: 26px;
-      border-radius: 50%;
-      background: radial-gradient(ellipse at center, rgba(15, 23, 42, 0.24) 0%, rgba(14, 165, 233, 0.08) 65%, transparent 100%);
-      filter: blur(4px);
-    }
-
-    .podium-step-lower {
-      position: relative;
-      width: 252px;
-      height: 36px;
-      border-radius: 50% / 100%;
-      background: linear-gradient(90deg, #0284C7 0%, #38BDF8 38%, #BAE6FD 62%, #0369A1 100%);
-      box-shadow:
-        0 8px 16px rgba(2, 132, 199, 0.28),
-        inset 0 2px 6px rgba(255, 255, 255, 0.8);
-      display: flex;
-      justify-content: center;
-    }
-
-    .podium-step-upper {
-      position: absolute;
-      top: -16px;
-      width: 224px;
-      height: 36px;
-      border-radius: 50%;
-      background: radial-gradient(circle at 50% 35%, #FFFFFF 0%, #E0F2FE 58%, #7DD3FC 100%);
-      box-shadow:
-        0 6px 14px rgba(14, 165, 233, 0.24),
-        inset 0 3px 8px rgba(255, 255, 255, 0.95);
-    }
-
-    .podium-inner-ring {
-      position: absolute;
-      top: 6px;
-      left: 24px;
-      width: 176px;
-      height: 23px;
-      border-radius: 50%;
-      background: radial-gradient(circle at 50% 50%, rgba(250, 204, 21, 0.35) 0%, rgba(56, 189, 248, 0.14) 75%, transparent 100%);
-      box-shadow: inset 0 2px 5px rgba(2, 132, 199, 0.18);
-    }
-
-    /* Greasy / Glossy Pop-out Card Style */
-    .pop-greasy-card {
-      position: relative;
-      background:
-        linear-gradient(155deg, rgba(255, 255, 255, 0.96) 0%, rgba(248, 250, 252, 0.9) 55%, rgba(224, 242, 254, 0.82) 100%),
-        radial-gradient(rgba(15, 23, 42, 0.03) 0.7px, transparent 0.7px);
-      background-size: 100% 100%, 5px 5px;
-      border: 1px solid rgba(255, 255, 255, 0.95);
-      border-radius: 26px;
-      box-shadow: var(--pop-shadow);
-      transition: transform 0.16s ease, box-shadow 0.16s ease;
-    }
-
-    .pop-greasy-card:hover {
-      transform: translateY(-3px);
-      box-shadow:
-        0 18px 32px rgba(15, 23, 42, 0.16),
-        0 6px 14px rgba(14, 165, 233, 0.18),
-        inset 0 2px 1px #FFFFFF;
-    }
-
-    /* Progress Bar: Red Bar + Pink Animation */
-    .progress-card {
-      padding: 15px 16px 16px;
-    }
-
-    .bar-top-info {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      font-size: 0.86rem;
-      font-weight: 700;
-      color: var(--ink-black);
-      margin-bottom: 10px;
-    }
-
-    .bar-stage {
-      position: relative;
-      padding-top: 26px;
-    }
-
-    .bar-bus-mover {
-      position: absolute;
-      top: 0;
-      left: 0%;
-      transform: translateX(-50%);
-      transition: left 0.45s cubic-bezier(0.22, 1, 0.36, 1);
-      z-index: 4;
-      filter: drop-shadow(0 5px 7px rgba(15, 23, 42, 0.24));
-    }
-
-    .red-bar-track {
-      position: relative;
-      height: 24px;
-      width: 100%;
-      border-radius: 999px;
-      background: #F1F5F9;
-      box-shadow: inset 0 2px 6px rgba(15, 23, 42, 0.14);
-      overflow: hidden;
-    }
-
-    .red-bar-fill {
-      position: relative;
-      height: 100%;
-      width: 25%;
-      border-radius: 999px;
-      background: linear-gradient(180deg, #F87171 0%, var(--red-bar) 55%, var(--red-deep) 100%);
-      box-shadow:
-        inset 0 2px 3px rgba(255, 255, 255, 0.65),
-        0 0 12px rgba(239, 68, 68, 0.35);
-      transition: width 0.45s cubic-bezier(0.22, 1, 0.36, 1);
-      overflow: hidden;
-    }
-
-    .pink-animation-layer {
-      position: absolute;
-      inset: 0;
-      background-image:
-        radial-gradient(circle at 10px 7px, #FBCFE8 2.6px, transparent 2.9px),
-        radial-gradient(circle at 25px 16px, #F472B6 3px, transparent 3.3px),
-        radial-gradient(circle at 40px 9px, #FCE7F3 2px, transparent 2.3px),
-        radial-gradient(circle at 54px 15px, #EC4899 2.4px, transparent 2.7px);
-      background-size: 62px 24px;
-      animation: pinkFlowAnim 1.4s linear infinite;
-    }
-
-    @keyframes pinkFlowAnim {
-      0% { background-position: 0px 0px, 0px 0px, 0px 0px, 0px 0px; }
-      100% { background-position: 62px 0px, -62px 0px, 62px 0px, -31px 0px; }
-    }
-
-    .bar-foot-labels {
-      display: flex;
-      justify-content: space-between;
-      font-size: 0.76rem;
-      font-weight: 700;
-      color: var(--ink-sub);
-      margin-top: 8px;
-    }
-
-    /* 3 Pop-out Cards Grid */
-    .pop-grid-3 {
-      display: grid;
-      grid-template-columns: repeat(3, 1fr);
-      gap: 10px;
-    }
-
-    .pop-action-card {
-      padding: 15px 8px;
-      border: 1px solid rgba(255, 255, 255, 0.95);
-      border-radius: 22px;
-      cursor: pointer;
-      color: var(--ink-black);
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      justify-content: center;
-      text-align: center;
-      gap: 4px;
-    }
-
-    .pop-action-card:active {
-      transform: translateY(1px) scale(0.98);
-    }
-
-    .pop-action-card.is-skipped {
-      background:
-        linear-gradient(155deg, rgba(254, 205, 211, 0.95) 0%, rgba(251, 113, 133, 0.35) 100%);
-    }
-
-    .skip-only-label {
-      font-size: 0.88rem;
-      font-weight: 800;
-      color: var(--ink-black);
-    }
-
-    .card-title-text {
-      font-size: 0.84rem;
-      font-weight: 800;
-      line-height: 1.15;
-    }
-
-    .card-sub-text {
-      font-size: 0.69rem;
+    .type-subheading-semibold {
+      font-family: 'Inter', sans-serif;
       font-weight: 600;
-      color: var(--ink-sub);
+      letter-spacing: -0.01em;
     }
 
-    /* Bottom Info Panel */
-    .detail-panel {
-      padding: 14px 16px;
-      font-size: 0.84rem;
-      color: var(--ink-black);
+    .type-label-medium {
+      font-family: 'Inter', sans-serif;
+      font-weight: 500;
+      letter-spacing: -0.005em;
     }
 
-    .btn-row {
-      display: flex;
-      gap: 8px;
-      flex-wrap: wrap;
-      margin-top: 11px;
+    .type-caption-light {
+      font-family: 'Inter', sans-serif;
+      font-weight: 300;
+      letter-spacing: 0;
     }
 
-    .soft-pop-btn {
-      background: linear-gradient(180deg, #FFFFFF 0%, #E0F2FE 100%);
-      border: 1px solid rgba(125, 211, 252, 0.85);
-      border-radius: 999px;
-      padding: 6px 13px;
-      font-size: 0.76rem;
-      font-weight: 700;
-      color: var(--ink-black);
-      cursor: pointer;
-      box-shadow: 0 5px 12px rgba(14, 165, 233, 0.16), inset 0 1px 1px #FFFFFF;
-      transition: transform 0.12s ease;
+    .type-italic-note {
+      font-family: 'Inter', sans-serif;
+      font-style: italic;
     }
 
-    .soft-pop-btn:hover {
-      transform: translateY(-1px);
+    @keyframes pillGradientShift {
+      0% {
+        background-position: 0% 50%;
+      }
+      50% {
+        background-position: 100% 50%;
+      }
+      100% {
+        background-position: 0% 50%;
+      }
     }
 
-    .soft-pop-btn:active {
-      transform: scale(0.96);
+    .capsule-pink-purple-fill {
+      background: linear-gradient(90deg, #4A0D4E 0%, #9D174D 32%, #DB2777 62%, #A855F7 100%);
+      background-size: 200% 200%;
+      animation: pillGradientShift 4.5s ease-in-out infinite;
     }
 
-    /* Map Modal */
-    .map-overlay {
-      display: none;
-      position: fixed;
-      inset: 0;
-      background: rgba(15, 23, 42, 0.38);
+    @keyframes bubbleWavePop {
+      0% {
+        opacity: 0;
+        transform: translate(-18px, 4px) scale(0.28);
+      }
+      60% {
+        opacity: 1;
+        transform: translate(2px, -1px) scale(1.04);
+      }
+      100% {
+        opacity: 1;
+        transform: translate(0, 0) scale(1);
+      }
+    }
+
+    .bubble-wave-item {
+      animation: bubbleWavePop 0.58s cubic-bezier(0.2, 1.18, 0.32, 1) both;
+      will-change: transform, opacity;
+    }
+
+    /* सिर्फ नाम (Atharv) के लिए Coolvetica */
+    .atharv-name-font {
+      font-family: 'Coolvetica', 'Inter', sans-serif !important;
+      font-weight: normal;
+      letter-spacing: 0.01em;
+    }
+
+    /* Soft pastel gradient backdrop */
+    .home-bg-screen {
+      background-color: #DCE5F4;
+      background-image:
+        radial-gradient(circle at 12% 16%, rgba(164, 194, 228, 0.85) 0%, transparent 52%),
+        radial-gradient(circle at 86% 22%, rgba(212, 196, 238, 0.78) 0%, transparent 55%),
+        radial-gradient(circle at 90% 62%, rgba(246, 198, 224, 0.75) 0%, transparent 52%),
+        radial-gradient(circle at 22% 86%, rgba(247, 226, 200, 0.78) 0%, transparent 55%),
+        linear-gradient(160deg, #B6CCE6 0%, #D8D2EE 44%, #F2DCE8 78%, #E7ECF7 100%);
+      background-size: cover;
+      background-position: center;
+      background-repeat: no-repeat;
+    }
+
+    .notes-bento-card {
+      background: rgba(255, 255, 255, 0.68);
+      backdrop-filter: blur(20px) saturate(170%);
+      -webkit-backdrop-filter: blur(20px) saturate(170%);
+      border: 1px solid rgba(255, 255, 255, 0.88);
+      box-shadow:
+        inset 0 1px 1.5px rgba(255, 255, 255, 0.95),
+        0 10px 24px rgba(30, 41, 59, 0.07);
+    }
+
+    .leaflet-container {
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif !important;
+      z-index: 1;
+    }
+    .leaflet-control-attribution {
+      font-size: 9px !important;
+      background: rgba(255, 255, 255, 0.65) !important;
       backdrop-filter: blur(6px);
-      z-index: 999;
-      align-items: center;
-      justify-content: center;
-      padding: 14px;
+      border-radius: 6px 0 0 0;
     }
-
-    .map-overlay.open {
-      display: flex;
-    }
-
-    .map-modal-box {
-      width: 100%;
-      max-width: 430px;
-      padding: 14px;
-    }
-
-    #liveMap {
-      height: 240px;
-      width: 100%;
-      border-radius: 18px;
-      margin-top: 10px;
+    .leaflet-control-zoom {
+      border: 1px solid rgba(255, 255, 255, 0.8) !important;
+      border-radius: 12px !important;
       overflow: hidden;
+      box-shadow: 0 4px 12px rgba(15, 23, 42, 0.12) !important;
+    }
+    .leaflet-control-zoom a {
+      background: rgba(255, 255, 255, 0.82) !important;
+      color: #0f172a !important;
+      width: 28px !important;
+      height: 28px !important;
+      line-height: 28px !important;
     }
   </style>
 </head>
 <body>
-  <div class="app-wrap">
-    <!-- Clean Borderless Header -->
-    <header class="header-clean">
-      <div class="brand-clean" onclick="setActiveNav('home')">
-        <svg width="34" height="34" viewBox="0 0 48 48" fill="none">
-          <defs>
-            <linearGradient id="logoBusGrad" x1="10" y1="12" x2="38" y2="36" gradientUnits="userSpaceOnUse">
-              <stop offset="0%" stop-color="#FEF08A"/>
-              <stop offset="60%" stop-color="#FACC15"/>
-              <stop offset="100%" stop-color="#EAB308"/>
-            </linearGradient>
-          </defs>
-          <rect x="9" y="13" width="30" height="20" rx="8" fill="url(#logoBusGrad)"/>
-          <rect x="13" y="17" width="9" height="7" rx="3" fill="#E0F2FE"/>
-          <rect x="25" y="17" width="10" height="7" rx="3" fill="#E0F2FE"/>
-          <circle cx="16" cy="35" r="4" fill="#0B1120"/>
-          <circle cx="32" cy="35" r="4" fill="#0B1120"/>
-        </svg>
-        <span class="brand-name">EasyBus</span>
-      </div>
+  <div id="root"></div>
 
-      <nav class="nav-clean">
-        <button class="nav-link-btn is-active" id="navHome" onclick="setActiveNav('home')">HOME</button>
-        <button class="nav-link-btn" id="navNotice" onclick="setActiveNav('notice')">NOTICE</button>
-        <button class="nav-link-btn" id="navMap" onclick="openMapModal()">MAP</button>
-      </nav>
-    </header>
+  <script type="text/babel">
+    const { useState, useEffect, useRef, useMemo } = React;
 
-    <!-- 3D Yellow Bus + Upgraded 3D Podium + Mini Map Icon -->
-    <section class="podium-hero">
-      <div class="hero-meta-row">
-        <span class="bus-tag-soft" id="busStatusText">BUS-07 • 10 min (3.4 km)</span>
-        <button class="map-icon-trigger" onclick="openMapModal()">
-          <svg width="15" height="15" viewBox="0 0 24 24" fill="none">
-            <path d="M9 4L3 6.5V20L9 17.5L15 20L21 17.5V4L15 6.5L9 4Z" fill="#E0F2FE" stroke="#0B1120" stroke-width="2" stroke-linejoin="round"/>
-            <path d="M9 4V17.5M15 6.5V20" stroke="#0B1120" stroke-width="1.8"/>
-          </svg>
-          Map
-        </button>
-      </div>
+    // Supabase Config (EasyBus Live GPS Project)
+    const SUPABASE_URL = "https://mvjbgzrpsnhfbpfibwev.supabase.co";
+    const SUPABASE_ANON_KEY = "sb_publishable_KdMseonH-ABdQpBJ79Ymiw_9eGSjhUJ";
 
-      <div class="scene-3d">
-        <img
-          src="school_bus.jpeg"
-          alt="3D School Bus"
-          class="bus-photo-3d"
-        />
-
-        <div class="podium-3d-upgraded">
-          <div class="podium-ground-shadow"></div>
-          <div class="podium-step-lower">
-            <div class="podium-step-upper">
-              <div class="podium-inner-ring"></div>
-            </div>
-          </div>
-        </div>
-      </div>
-    </section>
-
-    <!-- Red Progress Bar with Pink Animation -->
-    <section class="pop-greasy-card progress-card">
-      <div class="bar-top-info">
-        <span>Stop Aane Ka Safar</span>
-        <span id="etaLabel">10 min • 3.4 km</span>
-      </div>
-
-      <div class="bar-stage">
-        <div class="bar-bus-mover" id="barBusMover">
-          <svg width="36" height="26" viewBox="0 0 42 30" fill="none">
-            <rect x="3" y="4" width="36" height="18" rx="7" fill="#FACC15"/>
-            <rect x="8" y="8" width="10" height="6" rx="2.5" fill="#E0F2FE"/>
-            <rect x="22" y="8" width="12" height="6" rx="2.5" fill="#E0F2FE"/>
-            <circle cx="12" cy="24" r="3.8" fill="#0B1120"/>
-            <circle cx="30" cy="24" r="3.8" fill="#0B1120"/>
-          </svg>
-        </div>
-
-        <div class="red-bar-track">
-          <div class="red-bar-fill" id="redBarFill">
-            <div class="pink-animation-layer"></div>
-          </div>
-        </div>
-
-        <div class="bar-foot-labels">
-          <span>Start</span>
-          <span id="pctLabel">25%</span>
-          <span>Aapka Stop</span>
-        </div>
-      </div>
-    </section>
-
-    <!-- 3 Pop-out Cards: Skip Today (Plain text, no symbol) + 2 Cards -->
-    <section class="pop-grid-3">
-      <button class="pop-greasy-card pop-action-card" id="skipPopCard" onclick="toggleSkip()">
-        <span class="skip-only-label" id="skipCardTitle">Skip Today</span>
-        <span class="card-sub-text" id="skipCardSub">Aaj nahi jana</span>
-      </button>
-
-      <button class="pop-greasy-card pop-action-card" onclick="showCardDetail('boarding')">
-        <span class="card-title-text">Boarding</span>
-        <span class="card-sub-text" id="boardingCardSub">1 Ready</span>
-      </button>
-
-      <button class="pop-greasy-card pop-action-card" onclick="showCardDetail('alert')">
-        <span class="card-title-text">Stop Alert</span>
-        <span class="card-sub-text">5 min pehle</span>
-      </button>
-    </section>
-
-    <!-- Bottom Info & Controls -->
-    <section class="pop-greasy-card detail-panel">
-      <div id="panelText">
-        <strong>Home:</strong> White + bluish theme mein 3D podium, red-pink bar aur pop-out cards.
-      </div>
-      <div class="btn-row">
-        <button class="soft-pop-btn" onclick="stepCloser()">Bus Aage (+25%)</button>
-        <button class="soft-pop-btn" onclick="resetTrip()">Reset Safar</button>
-      </div>
-    </section>
-  </div>
-
-  <!-- Map Modal -->
-  <div class="map-overlay" id="mapOverlay">
-    <div class="pop-greasy-card map-modal-box">
-      <div style="display:flex; justify-content:space-between; align-items:center;">
-        <strong style="font-size:0.95rem;">Live Bus Map • BUS-07</strong>
-        <button class="soft-pop-btn" onclick="closeMapModal()">Close ✕</button>
-      </div>
-      <div id="liveMap"></div>
-    </div>
-  </div>
-
-  <script>
-    const SUPABASE_URL = "YOUR_SUPABASE_URL";
-    const SUPABASE_ANON_KEY = "YOUR_SUPABASE_ANON_KEY";
-    const BUS_NUMBER = "BUS-07";
-    const TOTAL_KM = 3.4;
-
-    const sb =
-      SUPABASE_URL.startsWith("https://") && !SUPABASE_ANON_KEY.includes("YOUR_")
+    const supabaseClient =
+      window.supabase && typeof window.supabase.createClient === "function"
         ? window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY)
         : null;
 
-    let remainingKm = TOTAL_KM;
-    let isSkipped = false;
-    let mapObj = null;
+    const W = 360;
+    const H = 800;
 
-    function syncProgress() {
-      const km = Math.max(0, Math.min(TOTAL_KM, remainingKm));
-      const pct = Math.round(((TOTAL_KM - km) / TOTAL_KM) * 100);
-      const mins = km <= 0.1 ? 0 : Math.max(1, Math.round((km / TOTAL_KM) * 10));
+    const box = (l, t, w, h) => ({
+      left: `${(l / W) * 100}%`,
+      top: `${(t / H) * 100}%`,
+      ...(w !== undefined ? { width: `${(w / W) * 100}%` } : {}),
+      ...(h !== undefined ? { height: `${(h / H) * 100}%` } : {}),
+    });
 
-      document.getElementById("busStatusText").textContent =
-        km <= 0.1 ? `${BUS_NUMBER} • Stop par pahunchi` : `${BUS_NUMBER} • ${mins} min (${km.toFixed(1)} km)`;
-      document.getElementById("etaLabel").textContent =
-        km <= 0.1 ? "Arrived!" : `${mins} min • ${km.toFixed(1)} km`;
+    const IMG = "https://api.builder.io/api/v1/image/assets/TEMP/";
+    const PLACEHOLDER_AVATAR =
+      "https://placehold.co/262x262/E5E7EB/374151?text=Atharv";
+    const DRIVER_PHOTO_FALLBACK =
+      "https://placehold.co/520x320/D1D5DB/374151?text=Driver+Photo";
 
-      document.getElementById("redBarFill").style.width = `${pct}%`;
-      document.getElementById("barBusMover").style.left = `${pct}%`;
-      document.getElementById("pctLabel").textContent = `${pct}%`;
+    const DEFAULT_GEOFENCES = {
+      startFence: {
+        name: "Vindmathiyavyas Giri (मटियागिरी)",
+        lat: 26.1088,
+        lng: 83.2725,
+        radius: 260,
+      },
+      homeStop: {
+        name: "Home Pickup Stop",
+        lat: 26.112677,
+        lng: 83.294125,
+        radius: 65,
+      },
+      schoolStop: {
+        name: "Central Public School",
+        lat: 26.1035,
+        lng: 83.2975,
+        radius: 120,
+      },
+    };
+
+    const SCOOTY_TEST_WAYPOINTS = [
+      { lat: 26.1072, lng: 83.2682, label: "Before Vindmathiyavyas Giri" },
+      { lat: 26.1088, lng: 83.2725, label: "Vindmathiyavyas Giri Entry" },
+      { lat: 26.1101, lng: 83.2768, label: "Tuntun Modh / Naithi" },
+      { lat: 26.1106, lng: 83.2804, label: "Nagendra Market" },
+      { lat: 26.1095, lng: 83.2848, label: "Bada Gaon Road" },
+      { lat: 26.1108, lng: 83.2895, label: "Basaratpur Turn" },
+      { lat: 26.1122, lng: 83.2928, label: "Near Kapil Dairy" },
+      { lat: 26.112677, lng: 83.294125, label: "Home Pickup Stop" },
+      { lat: 26.1082, lng: 83.2962, label: "Durgawati Medicare Road" },
+      { lat: 26.1035, lng: 83.2975, label: "Central Public School" },
+    ];
+
+    const CHILDREN_PROFILES = [
+      {
+        id: "atharv",
+        name: "Atharv",
+        ageLabel: "5 years",
+        avatar: `${IMG}ed8cc16e347fedf22e4eb938277c27a120fc5b13?width=262`,
+        initialProgress: 0,
+      },
+      {
+        id: "arnav",
+        name: "Arnav",
+        ageLabel: "8 years",
+        avatar: "https://placehold.co/262x262/DBEAFE/1E3A8A?text=Arnav",
+        initialProgress: 48,
+      },
+      {
+        id: "arnavi",
+        name: "Arnavi",
+        ageLabel: "6 years",
+        avatar: "https://placehold.co/262x262/FCE7F3/9D174D?text=Arnavi",
+        initialProgress: 76,
+      },
+      {
+        id: "aarav",
+        name: "Aarav",
+        ageLabel: "4 years",
+        avatar: "https://placehold.co/262x262/EDE9FE/5B21B6?text=Aarav",
+        initialProgress: 34,
+      },
+    ];
+
+    function getDistanceMeters(lat1, lon1, lat2, lon2) {
+      const R = 6371000;
+      const toRad = (deg) => (deg * Math.PI) / 180;
+      const dLat = toRad(lat2 - lat1);
+      const dLon = toRad(lon2 - lon1);
+      const a =
+        Math.sin(dLat / 2) * Math.sin(dLat / 2) +
+        Math.cos(toRad(lat1)) *
+          Math.cos(toRad(lat2)) *
+          Math.sin(dLon / 2) *
+          Math.sin(dLon / 2);
+      const c = 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a));
+      return R * c;
     }
 
-    function setActiveNav(tab) {
-      document.getElementById("navHome").classList.toggle("is-active", tab === "home");
-      document.getElementById("navNotice").classList.toggle("is-active", tab === "notice");
-
-      if (tab === "notice") {
-        document.getElementById("panelText").innerHTML =
-          `<strong>Notice:</strong> Kal subah bus stop par 5 minute pehle aayegi. Horn se pehle app alert bhi aayega.`;
-      } else {
-        document.getElementById("panelText").innerHTML =
-          `<strong>Home:</strong> White + bluish theme mein 3D podium, red-pink bar aur pop-out cards.`;
-      }
+    function formatDistance(meters) {
+      if (meters == null || isNaN(meters)) return "--";
+      if (meters < 1000) return `${Math.round(meters)} m`;
+      return `${(meters / 1000).toFixed(2)} km`;
     }
 
-    function toggleSkip() {
-      isSkipped = !isSkipped;
-      document.getElementById("skipPopCard").classList.toggle("is-skipped", isSkipped);
-      document.getElementById("skipCardTitle").textContent = isSkipped ? "Skipped" : "Skip Today";
-      document.getElementById("skipCardSub").textContent = isSkipped ? "Aaj chhutti" : "Aaj nahi jana";
-      document.getElementById("boardingCardSub").textContent = isSkipped ? "0 Ready" : "1 Ready";
-
-      document.getElementById("panelText").innerHTML = isSkipped
-        ? `<strong>Skip Today Active:</strong> Driver ko update mil gaya ki aaj bachha bus se nahi jayega.`
-        : `<strong>Boarding Active:</strong> Bachha aaj bus stop par taiyar rahega.`;
-
-      if (sb) {
-        sb.from("student_skips").upsert({
-          bus_number: BUS_NUMBER,
-          student_name: "Student 1",
-          stop_name: "Main Stop",
-          skip_today: isSkipped,
-          updated_at: new Date().toISOString()
-        });
-      }
-    }
-
-    function showCardDetail(kind) {
-      if (kind === "boarding") {
-        document.getElementById("panelText").innerHTML =
-          `<strong>Boarding Status:</strong> ${isSkipped ? "Aaj is stop par koi nahi chadhega." : "1 bachha is stop par wait karega."}`;
-      } else if (kind === "alert") {
-        document.getElementById("panelText").innerHTML =
-          `<strong>Stop Alert:</strong> Bus jab 1 km ya ~3–5 min door hogi tab aapko alert milega.`;
-      }
-    }
-
-    function stepCloser() {
-      remainingKm = Math.max(0, Number((remainingKm - 0.85).toFixed(2)));
-      syncProgress();
-    }
-
-    function resetTrip() {
-      remainingKm = TOTAL_KM;
-      syncProgress();
-    }
-
-    function openMapModal() {
-      document.getElementById("mapOverlay").classList.add("open");
-      setTimeout(() => {
-        if (!mapObj) {
-          mapObj = L.map("liveMap").setView([25.3176, 82.9739], 13);
-          L.tileLayer("https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png", {
-            attribution: "&copy; OpenStreetMap"
-          }).addTo(mapObj);
-          L.marker([25.3176, 82.9739]).addTo(mapObj).bindPopup("BUS-07 Live").openPopup();
-        } else {
-          mapObj.invalidateSize();
+    function playGeofenceChime(type = "start") {
+      try {
+        if (navigator.vibrate) {
+          navigator.vibrate(type === "stop" ? [180, 90, 260] : [140, 60, 140]);
         }
-      }, 60);
+        if (window.Tone) {
+          Tone.start().catch(() => {});
+          const synth = new Tone.Synth({
+            oscillator: { type: "sine" },
+            envelope: { attack: 0.02, decay: 0.25, sustain: 0.1, release: 0.6 },
+          }).toDestination();
+          if (type === "stop") {
+            synth.triggerAttackRelease("C5", "8n");
+            setTimeout(() => synth.triggerAttackRelease("G5", "4n"), 160);
+          } else {
+            synth.triggerAttackRelease("E5", "8n");
+            setTimeout(() => synth.triggerAttackRelease("B5", "8n"), 150);
+          }
+        }
+      } catch (e) {}
     }
 
-    function closeMapModal() {
-      document.getElementById("mapOverlay").classList.remove("open");
+    function PhoneStatusBar() {
+      return (
+        <div className="pointer-events-none absolute left-0 right-0 top-0 z-30 flex h-[22px] items-center justify-between px-5 text-[10px] font-semibold text-[#0F172A]">
+          <span>9:41</span>
+          <div className="flex items-center gap-1.5">
+            <svg width="13" height="10" viewBox="0 0 13 10" fill="none">
+              <rect x="0.5" y="6.5" width="2" height="3" rx="0.6" fill="#0F172A" />
+              <rect x="3.8" y="4.5" width="2" height="5" rx="0.6" fill="#0F172A" />
+              <rect x="7.1" y="2.5" width="2" height="7" rx="0.6" fill="#0F172A" />
+              <rect x="10.4" y="0.5" width="2" height="9" rx="0.6" fill="#0F172A" />
+            </svg>
+            <svg width="12" height="10" viewBox="0 0 12 10" fill="none">
+              <path
+                d="M1.2 3.2C3.8 1.1 8.2 1.1 10.8 3.2M3 5.4C4.7 4 7.3 4 9 5.4M4.9 7.6C5.5 7.1 6.5 7.1 7.1 7.6"
+                stroke="#0F172A"
+                strokeWidth="1.35"
+                strokeLinecap="round"
+              />
+            </svg>
+            <div className="flex items-center gap-0.5">
+              <div className="relative flex h-[9.5px] w-[18px] items-center rounded-[2.5px] border border-[#0F172A] px-[1px]">
+                <div className="h-[5.5px] w-[12px] rounded-[1px] bg-[#0F172A]" />
+                <svg
+                  className="absolute inset-0 m-auto"
+                  width="7"
+                  height="8"
+                  viewBox="0 0 8 9"
+                  fill="none"
+                >
+                  <path
+                    d="M4.6 0.8L1.6 4.8H4L3.4 8.2L6.4 4.2H4L4.6 0.8Z"
+                    fill="#FFFFFF"
+                  />
+                </svg>
+              </div>
+              <div className="h-[3.5px] w-[1.2px] rounded-r-[1px] bg-[#0F172A]" />
+            </div>
+          </div>
+        </div>
+      );
     }
 
-    syncProgress();
+    const glass =
+      "absolute flex items-center justify-center overflow-hidden border border-white/65 bg-white/30 backdrop-blur-xl shadow-[0_1px_2px_0_rgba(255,255,255,0.65)_inset,0_10px_28px_-4px_rgba(30,41,59,0.16)]";
+
+    function TopHeader({ onBack, onMenu, liveStatusBadge }) {
+      return (
+        <>
+          <button
+            type="button"
+            aria-label="Live Map"
+            onClick={onBack}
+            className="absolute z-20 flex items-center justify-center rounded-full border border-white/75 bg-white/42 backdrop-blur-xl transition hover:bg-white/65 active:scale-95"
+            style={{
+              ...box(20, 28, 44, 44),
+              boxShadow:
+                "inset 0 1px 1.5px rgba(255, 255, 255, 0.85), 0 6px 16px rgba(15, 23, 42, 0.08)",
+            }}
+          >
+            <svg width="20" height="14" viewBox="0 0 22 14" fill="none">
+              <path
+                d="M20.5 7H2M2 7L7.5 1.5M2 7L7.5 12.5"
+                stroke="#1E293B"
+                strokeWidth="2"
+                strokeLinecap="round"
+                strokeLinejoin="round"
+              />
+            </svg>
+          </button>
+
+          {liveStatusBadge && (
+            <div
+              className="absolute z-20 flex items-center gap-1.5 rounded-full border border-white/75 bg-white/55 px-2.5 py-0.5 backdrop-blur-xl shadow-[inset_0_1px_1px_rgba(255,255,255,0.85),0_4px_12px_rgba(15,23,42,0.08)]"
+              style={{
+                left: "50%",
+                top: `${(25 / H) * 100}%`,
+                transform: "translateX(-50%)",
+              }}
+            >
+              <span
+                className={`h-2 w-2 rounded-full ${
+                  liveStatusBadge.active
+                    ? "animate-pulse bg-[#10B981] shadow-[0_0_8px_#10B981]"
+                    : "bg-amber-400"
+                }`}
+              />
+              <span className="type-heading-bold whitespace-nowrap text-[9px] tracking-wide text-[#0F172A]">
+                {liveStatusBadge.label}
+              </span>
+            </div>
+          )}
+
+          <button
+            type="button"
+            aria-label="GPS & Geofence Control"
+            onClick={onMenu}
+            className="absolute z-20 flex items-center justify-center rounded-full border border-white/75 bg-white/42 backdrop-blur-xl transition hover:bg-white/65 active:scale-95"
+            style={{
+              ...box(296, 28, 44, 44),
+              boxShadow:
+                "inset 0 1px 1.5px rgba(255, 255, 255, 0.85), 0 6px 16px rgba(15, 23, 42, 0.08)",
+            }}
+          >
+            <svg width="24" height="6" viewBox="0 0 26 6" fill="none">
+              <circle cx="3" cy="3" r="2.6" fill="#0F172A" />
+              <circle cx="13" cy="3" r="2.6" fill="#0F172A" />
+              <circle cx="23" cy="3" r="2.6" fill="#0F172A" />
+            </svg>
+          </button>
+        </>
+      );
+    }
+
+    function BottomNavBar({ activeTab, onSelectTab, hasUnreadAlert }) {
+      return (
+        <div
+          className={`${glass} z-20 justify-between rounded-[28px] px-5`}
+          style={box(21, 714, 320, 56)}
+        >
+          <button
+            type="button"
+            aria-label="Live Geofence Map"
+            onClick={() => onSelectTab("map")}
+            className={`flex items-center justify-center rounded-full px-3.5 py-1 transition ${
+              activeTab === "map" ? "bg-white/70 shadow-sm" : ""
+            }`}
+          >
+            <svg width="32" height="32" viewBox="0 0 28 28" fill="none">
+              <path
+                d="M10 5L4 7.5V23L10 20.5L18 23L24 20.5V5L18 7.5L10 5Z"
+                stroke="#0F172A"
+                strokeWidth="2.2"
+                strokeLinejoin="round"
+              />
+              <path
+                d="M10 5V20.5M18 7.5V23"
+                stroke="#0F172A"
+                strokeWidth="2"
+              />
+            </svg>
+          </button>
+
+          <button
+            type="button"
+            aria-label="Home"
+            onClick={() => onSelectTab("home")}
+            className={`flex items-center justify-center rounded-full px-3.5 py-1 transition ${
+              activeTab === "home" ? "bg-white/70 shadow-sm" : ""
+            }`}
+          >
+            <svg width="32" height="32" viewBox="0 0 28 28" fill="none">
+              <path
+                d="M4.5 12.2L14 4.2L23.5 12.2V23.2H4.5V12.2Z"
+                stroke="#0F172A"
+                strokeWidth="2.5"
+                strokeLinejoin="round"
+              />
+              <path
+                d="M11 23.2V15.5H17V23.2"
+                stroke="#0F172A"
+                strokeWidth="2.4"
+                strokeLinejoin="round"
+              />
+            </svg>
+          </button>
+
+          <button
+            type="button"
+            aria-label="Notifications & Geofence Log"
+            onClick={() => onSelectTab("notifications")}
+            className={`relative flex items-center justify-center rounded-full px-3.5 py-1 transition ${
+              activeTab === "notifications" ? "bg-white/70 shadow-sm" : ""
+            }`}
+          >
+            <svg width="32" height="32" viewBox="0 0 28 28" fill="none">
+              <path
+                d="M14 4.5C10.134 4.5 7 7.634 7 11.5V16.5L5 19.5H23L21 16.5V11.5C21 7.634 17.866 4.5 14 4.5Z"
+                stroke="#0F172A"
+                strokeWidth="2.2"
+                strokeLinejoin="round"
+              />
+              <path
+                d="M11.5 22C12 23.2 12.9 24 14 24C15.1 24 16 23.2 16.5 22"
+                stroke="#0F172A"
+                strokeWidth="2.2"
+                strokeLinecap="round"
+              />
+            </svg>
+            {hasUnreadAlert && (
+              <span className="absolute right-3 top-1 h-2.5 w-2.5 rounded-full bg-[#10B981] ring-2 ring-white" />
+            )}
+          </button>
+        </div>
+      );
+    }
+
+    function CapsuleJourneyStepper({
+      progress,
+      skippedToday,
+      geoState,
+      onSelectStage,
+      onChangeProgress,
+    }) {
+      const trackRef = useRef(null);
+      const [isDragging, setIsDragging] = useState(false);
+
+      const nodes = [
+        { step: 1, label: "Start", threshold: 5 },
+        { step: 2, label: "Stop", threshold: 50 },
+        { step: 3, label: "Boarded", threshold: 75 },
+        { step: 4, label: "School", threshold: 100 },
+      ];
+
+      const clampedProgress = Math.max(0, Math.min(100, Number(progress) || 0));
+
+      const getLiveAlert = () => {
+        if (skippedToday) {
+          return {
+            title: "Bus Skipped Today",
+            badge: "Paused",
+            badgeStyle: "bg-slate-200/90 text-[#334155]",
+            detail: "Skip Today active • Route paused",
+            showUnderline: false,
+          };
+        }
+        if (geoState.phase === "WAITING_FOR_FENCE") {
+          return {
+            title: "Your bus is arriving in your area soon",
+            badge: "Waiting",
+            badgeStyle: "bg-[#DCFCE7] text-[#047857]",
+            detail: `${formatDistance(geoState.distToStartFence)} away from Matiyagiri fence`,
+            showUnderline: true,
+          };
+        }
+        if (geoState.phase === "EN_ROUTE_TO_STOP") {
+          return {
+            title: "Arriving at pickup stop soon",
+            badge: `${geoState.etaMinutes} min`,
+            badgeStyle: "bg-[#DCFCE7] text-[#047857]",
+            detail: `${formatDistance(geoState.distToHome)} away • ${Math.round(geoState.speedKmh)} km/h`,
+            showUnderline: true,
+          };
+        }
+        if (geoState.phase === "ARRIVED_AT_STOP") {
+          return {
+            title: "Arrived at pickup stop",
+            badge: "Stop",
+            badgeStyle: "bg-[#DCFCE7] text-[#047857]",
+            detail: "Home Stop (26.1126, 83.2941) • Reached",
+            showUnderline: true,
+          };
+        }
+        if (geoState.phase === "BOARDED_TO_SCHOOL") {
+          return {
+            title: "Boarded • Heading to School",
+            badge: "Boarded",
+            badgeStyle: "bg-[#DCFCE7] text-[#047857]",
+            detail: `Central Public School • ${formatDistance(geoState.distToSchool)}`,
+            showUnderline: true,
+          };
+        }
+        return {
+          title: "Reached School Safely",
+          badge: "School",
+          badgeStyle: "bg-[#DCFCE7] text-[#047857]",
+          detail: "Checked in at Central Public School",
+          showUnderline: true,
+        };
+      };
+
+      const alertData = getLiveAlert();
+
+      const updateFromClientX = (clientX) => {
+        if (!trackRef.current || skippedToday) return;
+        const rect = trackRef.current.getBoundingClientRect();
+        if (rect.width <= 0) return;
+        const ratio = Math.max(0, Math.min(1, (clientX - rect.left) / rect.width));
+        onChangeProgress(ratio * 100);
+      };
+
+      useEffect(() => {
+        if (!isDragging) return;
+        const handleMove = (e) => {
+          const clientX = e.touches && e.touches[0] ? e.touches[0].clientX : e.clientX;
+          if (typeof clientX === "number") {
+            updateFromClientX(clientX);
+          }
+        };
+        const handleUp = () => setIsDragging(false);
+
+        window.addEventListener("mousemove", handleMove);
+        window.addEventListener("mouseup", handleUp);
+        window.addEventListener("touchmove", handleMove, { passive: true });
+        window.addEventListener("touchend", handleUp);
+
+        return () => {
+          window.removeEventListener("mousemove", handleMove);
+          window.removeEventListener("mouseup", handleUp);
+          window.removeEventListener("touchmove", handleMove);
+          window.removeEventListener("touchend", handleUp);
+        };
+      }, [isDragging, skippedToday]);
+
+      const getFillWidth = () => {
+        if (clampedProgress <= 0) return "34px";
+        return `calc(34px + (100% - 34px) * ${clampedProgress / 100})`;
+      };
+
+      const tailLeftPercent = Math.max(12, Math.min(88, clampedProgress));
+
+      return (
+        <div
+          className="absolute flex flex-col justify-end"
+          style={box(20, 248, 320, 196)}
+        >
+          <div
+            className="relative mb-2.5 w-full rounded-[18px] border border-white/95 px-3.5 py-2.5 shadow-[inset_0_1.5px_2px_rgba(255,255,255,1),0_10px_28px_rgba(15,23,42,0.09)]"
+            style={{
+              background:
+                "linear-gradient(180deg, rgba(255, 255, 255, 0.92) 0%, rgba(255, 255, 255, 0.78) 100%)",
+              backdropFilter: "blur(22px) saturate(180%)",
+              WebkitBackdropFilter: "blur(22px) saturate(180%)",
+            }}
+          >
+            <div className="flex items-center justify-between gap-2">
+              <span className="type-heading-bold text-[12px] leading-snug text-[#0F172A]">
+                {alertData.title}
+              </span>
+              <div className="flex shrink-0 flex-col items-center">
+                <span
+                  className={`type-heading-bold rounded-full px-2.5 py-0.5 text-[11px] ${alertData.badgeStyle}`}
+                >
+                  {alertData.badge}
+                </span>
+                {alertData.showUnderline && (
+                  <span
+                    className="mt-1 h-[3px] w-7 rounded-full"
+                    style={{
+                      background: "#059669",
+                      boxShadow: "0 0 8px rgba(16, 185, 129, 0.8)",
+                    }}
+                  />
+                )}
+              </div>
+            </div>
+            <div className="mt-1 flex items-center justify-between text-[10.5px] text-[#475569]">
+              <span className="type-caption-light truncate">{alertData.detail}</span>
+              <span className="type-heading-bold ml-2 shrink-0 text-[#15803D]">
+                {Math.round(clampedProgress)}%
+              </span>
+            </div>
+
+            <div
+              className="pointer-events-none absolute -bottom-[7px] h-[14px] w-[14px] -translate-x-1/2 rotate-45 border-b border-r border-white/95 bg-white/90"
+              style={{ left: `${tailLeftPercent}%` }}
+            />
+          </div>
+
+          <div
+            ref={trackRef}
+            onMouseDown={(e) => {
+              setIsDragging(true);
+              updateFromClientX(e.clientX);
+            }}
+            onTouchStart={(e) => {
+              setIsDragging(true);
+              if (e.touches && e.touches[0]) {
+                updateFromClientX(e.touches[0].clientX);
+              }
+            }}
+            className="relative flex h-[44px] w-full cursor-pointer items-center rounded-[28px] border border-white/80 bg-white/40 px-[5px] shadow-[inset_0_1.5px_2px_rgba(255,255,255,0.88),0_8px_20px_rgba(88,28,135,0.1)]"
+            style={{
+              backdropFilter: "blur(16px) saturate(160%)",
+              WebkitBackdropFilter: "blur(16px) saturate(160%)",
+            }}
+          >
+            <div
+              className={`capsule-pink-purple-fill h-[34px] rounded-[28px] transition-[width,opacity] duration-200 ease-out ${
+                skippedToday ? "opacity-40 saturate-50" : "opacity-95"
+              }`}
+              style={{
+                width: getFillWidth(),
+                boxShadow: skippedToday
+                  ? "none"
+                  : "0 3px 12px rgba(192, 38, 211, 0.35)",
+              }}
+            />
+          </div>
+
+          <div className="mt-2 grid w-full grid-cols-4 items-start px-[4px]">
+            {nodes.map((node) => {
+              const isReached =
+                !skippedToday &&
+                clampedProgress >= node.threshold - 0.1;
+
+              return (
+                <button
+                  key={node.step}
+                  type="button"
+                  onClick={() => {
+                    if (!skippedToday) {
+                      onSelectStage(node.threshold);
+                    }
+                  }}
+                  className="flex flex-col items-center text-center focus:outline-none"
+                >
+                  <span
+                    className="h-[7px] w-[7px] rounded-full transition-colors duration-200"
+                    style={{
+                      background: isReached ? "#059669" : "#94A3B8",
+                      boxShadow: isReached ? "0 0 8px rgba(16, 185, 129, 0.85)" : "none",
+                    }}
+                  />
+                  <span
+                    className={`mt-1 text-[10px] leading-tight transition-colors duration-200 ${
+                      isReached ? "type-heading-bold" : "type-label-medium"
+                    }`}
+                    style={{
+                      color: isReached ? "#047857" : "#475569",
+                      textShadow: isReached ? "0 0 10px rgba(52, 211, 153, 0.45)" : "none",
+                    }}
+                  >
+                    {node.label}
+                  </span>
+                </button>
+              );
+            })}
+          </div>
+        </div>
+      );
+    }
+
+    function HomeView({
+      skippedToday,
+      onToggleSkip,
+      onSelectTab,
+      journeyProgress,
+      setJourneyProgress,
+      geoState,
+      deviceMode,
+      setDeviceMode,
+      isBroadcasting,
+      onToggleBroadcast,
+      isSimulating,
+      onToggleSimulation,
+      onResetTrip,
+      busRoomId,
+      setBusRoomId,
+      supabaseReady,
+      gpsError,
+    }) {
+      const [menuOpen, setMenuOpen] = useState(false);
+      const [childSwitcherOpen, setChildSwitcherOpen] = useState(false);
+      const [selectedChildId, setSelectedChildId] = useState("atharv");
+      const [driverDrawerOpen, setDriverDrawerOpen] = useState(false);
+
+      const activeChild =
+        CHILDREN_PROFILES.find((c) => c.id === selectedChildId) ||
+        CHILDREN_PROFILES[0];
+
+      const otherChildren = CHILDREN_PROFILES.filter(
+        (c) => c.id !== activeChild.id
+      );
+
+      return (
+        <div className="home-bg-screen relative h-full w-full">
+          <TopHeader
+            onBack={() => onSelectTab("map")}
+            onMenu={() => setMenuOpen((prev) => !prev)}
+          />
+
+          {menuOpen && (
+            <div
+              className="absolute z-40 rounded-[24px] border border-white/85 p-3.5 text-[#0F172A] shadow-[0_20px_44px_rgba(15,23,42,0.22),inset_0_1.5px_2px_rgba(255,255,255,0.95)]"
+              style={{
+                left: `${(18 / W) * 100}%`,
+                right: `${(18 / W) * 100}%`,
+                top: `${(78 / H) * 100}%`,
+                background:
+                  "linear-gradient(155deg, rgba(255,255,255,0.88) 0%, rgba(241,245,249,0.82) 100%)",
+                backdropFilter: "blur(24px) saturate(180%)",
+                WebkitBackdropFilter: "blur(24px) saturate(180%)",
+              }}
+            >
+              <div className="flex items-center justify-between">
+                <div>
+                  <div className="type-heading-bold text-[13px] text-[#0F172A]">
+                    Dual-Phone GPS & Scooty Test
+                  </div>
+                  <div className="type-caption-light text-[10.5px] text-[#475569]">
+                    Room ID: <span className="type-heading-bold text-[#047857]">{busRoomId}</span>{" "}
+                    ({supabaseReady ? "Supabase Live" : "Local Mode"})
+                  </div>
+                </div>
+                <button
+                  type="button"
+                  onClick={() => setMenuOpen(false)}
+                  className="type-heading-bold flex h-7 w-7 items-center justify-center rounded-full bg-white/80 text-xs text-[#334155]"
+                >
+                  ✕
+                </button>
+              </div>
+
+              <div className="mt-2.5 grid grid-cols-2 gap-1.5 rounded-full bg-slate-200/80 p-1">
+                <button
+                  type="button"
+                  onClick={() => setDeviceMode("parent")}
+                  className={`type-subheading-semibold rounded-full py-1.5 text-[11px] transition ${
+                    deviceMode === "parent"
+                      ? "bg-white text-[#0F172A] shadow-sm"
+                      : "text-[#475569]"
+                  }`}
+                >
+                  Parent App (Phone 2)
+                </button>
+                <button
+                  type="button"
+                  onClick={() => setDeviceMode("bus")}
+                  className={`type-subheading-semibold rounded-full py-1.5 text-[11px] transition ${
+                    deviceMode === "bus"
+                      ? "bg-[#059669] text-white shadow-sm"
+                      : "text-[#475569]"
+                  }`}
+                >
+                  Bus / Scooty (Phone 1)
+                </button>
+              </div>
+
+              <div className="mt-2 flex items-center justify-between gap-2 rounded-xl bg-white/75 px-2.5 py-1.5 text-[11px]">
+                <span className="type-label-medium text-[#475569]">Bus Room Code:</span>
+                <input
+                  type="text"
+                  value={busRoomId}
+                  onChange={(e) =>
+                    setBusRoomId(e.target.value.toUpperCase().replace(/[^A-Z0-9-]/g, ""))
+                  }
+                  className="type-heading-bold w-24 rounded-md border border-slate-300 bg-white px-2 py-0.5 text-right uppercase text-[#0F172A] focus:outline-none"
+                />
+              </div>
+
+              <div className="mt-2.5 flex flex-col gap-1.5">
+                {deviceMode === "bus" ? (
+                  <button
+                    type="button"
+                    onClick={onToggleBroadcast}
+                    className={`type-heading-bold flex w-full items-center justify-center gap-2 rounded-full py-2 text-[12px] text-white shadow-md transition ${
+                      isBroadcasting
+                        ? "bg-red-600 hover:bg-red-700"
+                        : "bg-[#059669] hover:bg-[#047857]"
+                    }`}
+                  >
+                    <span>
+                      {isBroadcasting
+                        ? "⏹ Stop Scooty GPS"
+                        : "📡 Start Live Scooty GPS"}
+                    </span>
+                  </button>
+                ) : (
+                  <div className="type-caption-light rounded-xl bg-emerald-50/90 px-3 py-2 text-[11px] text-[#065F46]">
+                    Switch to <b className="type-heading-bold">Bus / Scooty (Phone 1)</b> to track live GPS or run <b className="type-heading-bold">Simulate Ride</b> to test geofences.
+                  </div>
+                )}
+
+                <div className="grid grid-cols-2 gap-1.5">
+                  <button
+                    type="button"
+                    onClick={() => {
+                      onToggleSimulation();
+                      setMenuOpen(false);
+                    }}
+                    className={`type-subheading-semibold rounded-full py-1.5 text-[11px] transition ${
+                      isSimulating
+                        ? "bg-amber-500 text-white"
+                        : "bg-[#1E293B] text-white"
+                    }`}
+                  >
+                    {isSimulating ? "⏸ Stop Sim" : "🛵 Simulate Ride"}
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => {
+                      onResetTrip();
+                      setMenuOpen(false);
+                    }}
+                    className="type-subheading-semibold rounded-full border border-slate-300 bg-white py-1.5 text-[11px] text-[#334155]"
+                  >
+                    ↺ Reset Fence
+                  </button>
+                </div>
+
+                <button
+                  type="button"
+                  onClick={() => {
+                    setMenuOpen(false);
+                    onSelectTab("map");
+                  }}
+                  className="type-subheading-semibold mt-0.5 w-full rounded-full border border-emerald-600/30 bg-emerald-500/15 py-1.5 text-[11px] text-[#047857]"
+                >
+                  📍 Tune Vindmathiyavyas Giri Fence on Map →
+                </button>
+              </div>
+
+              {gpsError && (
+                <div className="type-label-medium mt-2 rounded-lg bg-red-50 px-2.5 py-1.5 text-[10.5px] text-red-700">
+                  {gpsError}
+                </div>
+              )}
+            </div>
+          )}
+
+          <CapsuleJourneyStepper
+            progress={journeyProgress}
+            skippedToday={skippedToday}
+            geoState={geoState}
+            onSelectStage={(targetProgress) => setJourneyProgress(targetProgress)}
+            onChangeProgress={(nextProgress) => setJourneyProgress(nextProgress)}
+          />
+
+          <div
+            className="absolute overflow-hidden rounded-full bg-white/55 ring-2 ring-white/90 shadow-md"
+            style={box(122, 46, 114, 114)}
+          >
+            <img
+              src={activeChild.avatar}
+              alt={activeChild.name}
+              onError={(e) => {
+                e.currentTarget.onerror = null;
+                e.currentTarget.src = PLACEHOLDER_AVATAR;
+              }}
+              className="h-full w-full object-cover"
+            />
+          </div>
+
+          {!childSwitcherOpen && (
+            <button
+              type="button"
+              aria-label="Switch or Add Child Profile"
+              onClick={() => {
+                setChildSwitcherOpen(true);
+                setMenuOpen(false);
+              }}
+              className="capsule-pink-purple-fill absolute z-20 flex items-center justify-center rounded-full shadow-[0_4px_12px_rgba(168,85,247,0.35)] transition hover:brightness-105 active:scale-95"
+              style={box(210, 126, 38, 38)}
+            >
+              <svg width="24" height="24" viewBox="0 0 24 24" fill="none">
+                <path
+                  d="M12 5V19M5 12H19"
+                  stroke="white"
+                  strokeWidth="3.2"
+                  strokeLinecap="round"
+                  strokeLinejoin="round"
+                />
+              </svg>
+            </button>
+          )}
+
+          {childSwitcherOpen && (
+            <div className="pointer-events-none absolute inset-0 z-20">
+              {otherChildren.slice(0, 3).map((child, idx) => {
+                const bubbleConfigs = [
+                  { l: 244, t: 58, size: 34, delay: "0ms" },
+                  { l: 256, t: 96, size: 46, delay: "75ms" },
+                  { l: 244, t: 144, size: 34, delay: "150ms" },
+                ];
+                const cfg = bubbleConfigs[idx] || bubbleConfigs[1];
+                return (
+                  <button
+                    key={child.id}
+                    type="button"
+                    aria-label={`Switch to ${child.name}`}
+                    onClick={() => {
+                      setSelectedChildId(child.id);
+                      setJourneyProgress(child.initialProgress);
+                      setChildSwitcherOpen(false);
+                    }}
+                    className="bubble-wave-item pointer-events-auto absolute overflow-hidden rounded-full border border-white/85 bg-white/50 shadow-[0_6px_16px_rgba(30,41,59,0.18),inset_0_1px_2px_rgba(255,255,255,0.85)] transition hover:scale-105 active:scale-95"
+                    style={{
+                      ...box(cfg.l, cfg.t, cfg.size, cfg.size),
+                      animationDelay: cfg.delay,
+                    }}
+                  >
+                    <img
+                      src={child.avatar}
+                      alt={child.name}
+                      onError={(e) => {
+                        e.currentTarget.onerror = null;
+                        e.currentTarget.src = PLACEHOLDER_AVATAR;
+                      }}
+                      className="h-full w-full object-cover"
+                    />
+                  </button>
+                );
+              })}
+            </div>
+          )}
+
+          <div
+            className="absolute flex flex-col items-center"
+            style={{
+              left: "50%",
+              top: `${(164 / H) * 100}%`,
+              transform: "translateX(-50%)",
+            }}
+          >
+            <div
+              className="atharv-name-font whitespace-nowrap text-center text-[#0F172A]"
+              style={{
+                fontSize: "38px",
+                lineHeight: 1.05,
+              }}
+            >
+              {activeChild.name}
+            </div>
+
+            <div className="mt-1.5 flex items-center justify-center gap-1.5">
+              <div
+                className="flex items-center justify-center rounded-full border border-white/80 bg-white/60 px-2.5 py-0.5 backdrop-blur-md shadow-[inset_0_1px_1px_rgba(255,255,255,0.85),0_2px_8px_rgba(15,23,42,0.06)]"
+                style={{
+                  minWidth: `${(56 / W) * 100}%`,
+                }}
+              >
+                <span
+                  className="type-subheading-semibold whitespace-nowrap text-[#0F172A]"
+                  style={{
+                    fontSize: "11px",
+                    lineHeight: 1.2,
+                  }}
+                >
+                  {activeChild.ageLabel}
+                </span>
+              </div>
+
+              <div className="flex items-center justify-center rounded-full border border-white/80 bg-white/60 px-2.5 py-0.5 backdrop-blur-md shadow-[inset_0_1px_1px_rgba(255,255,255,0.85),0_2px_8px_rgba(15,23,42,0.06)]">
+                <span
+                  className="type-subheading-semibold whitespace-nowrap text-[#0F172A]"
+                  style={{
+                    fontSize: "11px",
+                    lineHeight: 1.2,
+                  }}
+                >
+                  Bus 04
+                </span>
+              </div>
+            </div>
+          </div>
+
+          {/* Bento widget 1: Skip Today */}
+          <button
+            type="button"
+            onClick={onToggleSkip}
+            className={`notes-bento-card absolute flex flex-col items-center justify-center gap-2 rounded-[26px] p-3 text-center transition hover:brightness-[1.03] active:scale-[0.98] ${
+              skippedToday ? "ring-2 ring-white" : ""
+            }`}
+            style={{
+              ...box(21, 528, 152, 108),
+              background: skippedToday
+                ? "linear-gradient(155deg, rgba(255,255,255,0.92) 0%, rgba(237,233,254,0.82) 100%)"
+                : "linear-gradient(155deg, rgba(255,255,255,0.72) 0%, rgba(241,245,249,0.56) 100%)",
+            }}
+          >
+            {skippedToday ? (
+              <svg width="36" height="36" viewBox="0 0 36 36" fill="none">
+                <circle cx="18" cy="18" r="11.5" stroke="#475569" strokeWidth="2.5" />
+                <path d="M10 26L26 10" stroke="#475569" strokeWidth="2.5" strokeLinecap="round" />
+              </svg>
+            ) : (
+              <svg width="36" height="36" viewBox="0 0 36 36" fill="none">
+                <path d="M9 10.5L21 18L9 25.5V10.5Z" stroke="#1E293B" strokeWidth="2.5" strokeLinejoin="round" />
+                <path d="M26 10.5V25.5" stroke="#1E293B" strokeWidth="2.5" strokeLinecap="round" />
+              </svg>
+            )}
+            <div className="flex flex-col items-center">
+              <span className="type-heading-bold text-[14px] leading-tight text-[#0F172A]">
+                {skippedToday ? "Skipped" : "Skip Today"}
+              </span>
+              <span className="type-caption-light mt-0.5 text-[10px] text-[#475569]">
+                {skippedToday ? "Bus paused for today" : "Tap to pause ride"}
+              </span>
+            </div>
+          </button>
+
+          {/* Bento widget 2: Driver */}
+          <button
+            type="button"
+            onClick={() => setDriverDrawerOpen((prev) => !prev)}
+            className={`notes-bento-card absolute flex flex-col items-center justify-center gap-2 rounded-[26px] p-3 text-center transition hover:brightness-[1.03] active:scale-[0.98] ${
+              driverDrawerOpen ? "ring-2 ring-white" : ""
+            }`}
+            style={{
+              ...box(189, 528, 152, 108),
+              background: driverDrawerOpen
+                ? "linear-gradient(155deg, rgba(255,255,255,0.92) 0%, rgba(224,231,255,0.82) 100%)"
+                : "linear-gradient(155deg, rgba(255,255,255,0.72) 0%, rgba(243,232,255,0.58) 100%)",
+            }}
+          >
+            <svg width="36" height="36" viewBox="0 0 36 36" fill="none">
+              <circle cx="18" cy="11.5" r="5.5" stroke="#1E293B" strokeWidth="2.5" />
+              <path
+                d="M7.5 29.5C7.5 24.2533 12.201 20 18 20C23.799 20 28.5 24.2533 28.5 29.5"
+                stroke="#1E293B"
+                strokeWidth="2.5"
+                strokeLinecap="round"
+              />
+            </svg>
+            <div className="flex flex-col items-center">
+              <span className="type-heading-bold text-[14px] leading-tight text-[#0F172A]">
+                Driver
+              </span>
+              <span className="type-caption-light mt-0.5 text-[10.5px] text-[#475569]">
+                Ramesh Sharma
+              </span>
+            </div>
+          </button>
+
+          {driverDrawerOpen && (
+            <div
+              className="absolute z-40 rounded-[32px] border border-white/90 p-4 text-[#111827] shadow-[0_24px_50px_rgba(30,41,59,0.26),inset_0_1.5px_2px_rgba(255,255,255,0.95)]"
+              style={{
+                left: `${(14 / W) * 100}%`,
+                right: `${(14 / W) * 100}%`,
+                bottom: `${(86 / H) * 100}%`,
+                background:
+                  "linear-gradient(155deg, rgba(255,255,255,0.82) 0%, rgba(235,244,255,0.72) 46%, rgba(243,232,255,0.8) 100%)",
+                backdropFilter: "blur(26px) saturate(180%)",
+                WebkitBackdropFilter: "blur(26px) saturate(180%)",
+              }}
+            >
+              <div className="flex items-start justify-between">
+                <div className="h-[62px] w-[62px] overflow-hidden rounded-full bg-[#A5D8FF] ring-2 ring-white/90 shadow-md">
+                  <img
+                    src={`${IMG}6f797f839bd11d5614ef5acd283d5f7888274338?width=240`}
+                    alt="Ramesh Sharma"
+                    onError={(e) => {
+                      e.currentTarget.onerror = null;
+                      e.currentTarget.src = DRIVER_PHOTO_FALLBACK;
+                    }}
+                    className="h-full w-full object-cover"
+                  />
+                </div>
+
+                <button
+                  type="button"
+                  aria-label="Close Driver Card"
+                  onClick={() => setDriverDrawerOpen(false)}
+                  className="flex h-[34px] w-[34px] items-center justify-center rounded-full border border-white/80 bg-white/70 text-[#0F172A] shadow-[inset_0_1px_1px_rgba(255,255,255,0.9),0_4px_10px_rgba(15,23,42,0.08)] backdrop-blur-md transition hover:bg-white/90 active:scale-95"
+                >
+                  <svg width="16" height="16" viewBox="0 0 24 24" fill="none">
+                    <path
+                      d="M18 6L6 18M6 6L18 18"
+                      stroke="#0F172A"
+                      strokeWidth="2.2"
+                      strokeLinecap="round"
+                      strokeLinejoin="round"
+                    />
+                  </svg>
+                </button>
+              </div>
+
+              <div className="mt-3">
+                <div className="type-heading-bold text-[20px] leading-tight tracking-[-0.015em] text-[#0F172A]">
+                  Ramesh Sharma
+                </div>
+                <div className="type-caption-light mt-0.5 text-[12px] text-[#475569]">
+                  School bus driver • Scooty Test Pilot
+                </div>
+
+                <div className="mt-2.5 flex flex-wrap items-center gap-2">
+                  <span className="type-subheading-semibold rounded-full border border-white/80 bg-white/75 px-3 py-1 text-[10.5px] text-[#0F172A] shadow-[inset_0_1px_1px_rgba(255,255,255,0.9),0_2px_6px_rgba(15,23,42,0.05)] backdrop-blur-md">
+                    Bus #04
+                  </span>
+                  <span className="type-label-medium text-[12px] tracking-wide text-[#334155]">
+                    +91 98765 43210
+                  </span>
+                </div>
+              </div>
+
+              <div className="mt-3.5">
+                <a
+                  href="tel:+919876543210"
+                  className="capsule-pink-purple-fill type-subheading-semibold flex h-[46px] w-full items-center justify-center gap-2 rounded-full text-[13.5px] text-white shadow-[0_8px_20px_rgba(192,38,211,0.28)] transition hover:brightness-105 active:scale-[0.99]"
+                >
+                  <svg width="18" height="18" viewBox="0 0 24 24" fill="none">
+                    <path
+                      d="M6.62 10.79a15.053 15.053 0 006.59 6.59l2.2-2.2a1 1 0 011.01-.24c1.12.37 2.33.57 3.58.57a1 1 0 011 1V20a1 1 0 01-1 1C10.61 21 3 13.39 3 4a1 1 0 011-1h3.5a1 1 0 011 1c0 1.25.2 2.46.57 3.58a1 1 0 01-.24 1.01l-2.2 2.2z"
+                      fill="#FFFFFF"
+                    />
+                  </svg>
+                  <span>Call</span>
+                </a>
+              </div>
+            </div>
+          )}
+
+          <BottomNavBar
+            activeTab="home"
+            onSelectTab={onSelectTab}
+            hasUnreadAlert={geoState.phase !== "WAITING_FOR_FENCE"}
+          />
+        </div>
+      );
+    }
+
+    function NoticeView({ onSelectTab, eventLogs }) {
+      const [activePageIdx, setActivePageIdx] = useState(0);
+
+      const latestLiveLog = eventLogs && eventLogs.length > 0 ? eventLogs[0] : null;
+
+      const noticePages = useMemo(
+        () => [
+          {
+            id: "yellow-missed",
+            tag: "BUS MISSED / DELAY",
+            title: latestLiveLog ? latestLiveLog.title : "Bus #04 Missed / Delay!",
+            body: latestLiveLog
+              ? latestLiveLog.message
+              : "Atharv ki bus Matiyagiri stop se nikal chuki hai ya 8 min late chal rahi hai.",
+            time: latestLiveLog ? latestLiveLog.time : "Today • 07:42 AM",
+            cardBg: "linear-gradient(180deg, #FEF08A 0%, #FDE047 100%)",
+            stripBg: "rgba(250, 204, 21, 0.55)",
+            pinColor: "#EF4444",
+            tilt: "-1.5deg",
+          },
+          {
+            id: "pink-urgent",
+            tag: "URGENT NOTICE",
+            title: "Urgent: Pickup Point Change",
+            body: "Aaj shaam road repair ke kaaran pickup stop 50m aage Tuntun Modh par rakha gaya hai.",
+            time: "Urgent • Today",
+            cardBg: "linear-gradient(180deg, #FBCFE8 0%, #F9A8D4 100%)",
+            stripBg: "rgba(244, 114, 182, 0.45)",
+            pinColor: "#8B5CF6",
+            tilt: "1.8deg",
+          },
+          {
+            id: "green-general",
+            tag: "GENERAL NOTICE",
+            title: "General School & Bus Info",
+            body: "Kal subah time se stop par pahunch jaayein. ID card aur water bottle saath rakhein.",
+            time: "General • Info",
+            cardBg: "linear-gradient(180deg, #BBF7D0 0%, #86EFAC 100%)",
+            stripBg: "rgba(74, 222, 128, 0.45)",
+            pinColor: "#2563EB",
+            tilt: "-0.8deg",
+          },
+        ],
+        [latestLiveLog]
+      );
+
+      const turnNextPage = () => {
+        setActivePageIdx((prev) => (prev + 1) % noticePages.length);
+      };
+
+      const orderedPages = useMemo(() => {
+        return noticePages.map((page, idx) => {
+          const depth = (idx - activePageIdx + noticePages.length) % noticePages.length;
+          return { page, depth };
+        });
+      }, [noticePages, activePageIdx]);
+
+      return (
+        <div
+          className="relative h-full w-full"
+          style={{
+            background:
+              "linear-gradient(155deg, #FFF5C8 0%, #FCE7B8 38%, #F8D3C2 68%, #CFE7D3 100%)",
+          }}
+        >
+          <TopHeader
+            onBack={() => onSelectTab("home")}
+            onMenu={() => {}}
+          />
+
+          <div
+            className="absolute flex flex-col justify-between overflow-hidden rounded-[24px] bg-white p-4"
+            style={{
+              ...box(24, 98, 312, 536),
+              boxShadow: "0 12px 28px rgba(30, 41, 59, 0.08)",
+            }}
+          >
+            <div className="relative mx-auto mt-3 flex h-[375px] w-[276px] items-center justify-center">
+              {orderedPages
+                .slice()
+                .reverse()
+                .map(({ page, depth }) => {
+                  const isTop = depth === 0;
+                  const translateX = depth * 8;
+                  const translateY = depth * 7;
+                  const scale = 1 - depth * 0.04;
+                  const rotateDeg =
+                    depth === 0 ? page.tilt : depth === 1 ? "2.5deg" : "-2deg";
+
+                  return (
+                    <div
+                      key={page.id}
+                      className="notice-shantell-font pointer-events-none absolute inset-0 flex flex-col justify-between rounded-[16px] border border-black/10 p-4 text-[#1E293B] transition-all duration-300"
+                      style={{
+                        background: page.cardBg,
+                        zIndex: 10 - depth,
+                        transform: `translate(${translateX}px, ${translateY}px) scale(${scale}) rotate(${rotateDeg})`,
+                        boxShadow: isTop
+                          ? "0 14px 26px rgba(15, 23, 42, 0.16)"
+                          : "0 6px 14px rgba(15, 23, 42, 0.08)",
+                      }}
+                    >
+                      <div
+                        className="-mx-4 -mt-4 flex items-center justify-between rounded-t-[16px] px-3.5 py-2"
+                        style={{ background: page.stripBg }}
+                      >
+                        <span className="notice-shantell-font text-[10px] font-bold tracking-wide text-[#0F172A]">
+                          {page.tag}
+                        </span>
+                        <span className="notice-shantell-font text-[10px] font-medium text-[#334155]">
+                          {depth === 0 ? `Page ${activePageIdx + 1}/3` : ""}
+                        </span>
+                      </div>
+
+                      {isTop && (
+                        <div
+                          className="absolute -top-3.5 left-1/2 z-20 flex -translate-x-1/2 flex-col items-center"
+                          aria-hidden="true"
+                        >
+                          <span
+                            className="h-4 w-4 rounded-full border-2 border-white shadow-md"
+                            style={{
+                              background: `radial-gradient(circle at 30% 30%, #ffffff 0%, ${page.pinColor} 55%, #0f172a 140%)`,
+                            }}
+                          />
+                          <span className="h-2 w-[2.5px] rounded-full bg-slate-700/80" />
+                        </div>
+                      )}
+
+                      <div className="my-auto pt-2 text-center">
+                        <div className="notice-shantell-font text-[17px] font-bold leading-snug text-[#0F172A]">
+                          {page.title}
+                        </div>
+                        <p className="notice-shantell-font mt-2 text-[13px] font-normal leading-relaxed text-[#1E293B]">
+                          {page.body}
+                        </p>
+                      </div>
+
+                      <div className="flex items-center justify-between border-t border-black/10 pt-2">
+                        <span className="notice-shantell-font text-[10.5px] italic text-[#334155]">
+                          {page.time}
+                        </span>
+
+                        {isTop && (
+                          <button
+                            type="button"
+                            aria-label="Turn to next notice page"
+                            onClick={turnNextPage}
+                            className="pointer-events-auto flex h-[32px] w-[32px] items-center justify-center rounded-full border border-black/15 bg-white/85 text-[#0F172A] shadow-sm transition hover:bg-white active:scale-90"
+                          >
+                            <svg width="16" height="12" viewBox="0 0 22 14" fill="none">
+                              <path
+                                d="M1.5 7H20M20 7L14.5 1.5M20 7L14.5 12.5"
+                                stroke="#0F172A"
+                                strokeWidth="2.2"
+                                strokeLinecap="round"
+                                strokeLinejoin="round"
+                              />
+                            </svg>
+                          </button>
+                        )}
+                      </div>
+                    </div>
+                  );
+                })}
+            </div>
+
+            <div className="flex items-end justify-between pt-2">
+              <div
+                className="type-display-black leading-none text-[#0F172A]"
+                style={{
+                  fontSize: "10.2cqw",
+                  letterSpacing: "0.01em",
+                }}
+              >
+                NOTICE
+              </div>
+            </div>
+          </div>
+
+          <BottomNavBar
+            activeTab="notifications"
+            onSelectTab={onSelectTab}
+            hasUnreadAlert={false}
+          />
+        </div>
+      );
+    }
+
+    function MapView({
+      onSelectTab,
+      geofences,
+      setGeofences,
+      geoState,
+      trailCoords,
+      isSimulating,
+      onToggleSimulation,
+      isBroadcasting,
+      onToggleBroadcast,
+      deviceMode,
+      setDeviceMode,
+      onPinCurrentLocationAsStart,
+      onResetTrip,
+    }) {
+      const mapContainerRef = useRef(null);
+      const mapInstanceRef = useRef(null);
+      const startCircleRef = useRef(null);
+      const homeCircleRef = useRef(null);
+      const busMarkerRef = useRef(null);
+      const trailLineRef = useRef(null);
+      const [tapMode, setTapMode] = useState("startFence");
+
+      useEffect(() => {
+        if (!mapContainerRef.current || mapInstanceRef.current || !window.L) return;
+
+        const L = window.L;
+        const map = L.map(mapContainerRef.current, {
+          center: [26.1108, 83.2835],
+          zoom: 14,
+          zoomControl: true,
+        });
+
+        L.tileLayer("https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png", {
+          maxZoom: 19,
+          attribution: "© OSM",
+        }).addTo(map);
+
+        const startCircle = L.circle(
+          [geofences.startFence.lat, geofences.startFence.lng],
+          {
+            radius: geofences.startFence.radius,
+            color: "#2563EB",
+            weight: 2,
+            dashArray: "6, 6",
+            fillColor: "#3B82F6",
+            fillOpacity: 0.14,
+          }
+        ).addTo(map);
+
+        const homeCircle = L.circle(
+          [geofences.homeStop.lat, geofences.homeStop.lng],
+          {
+            radius: geofences.homeStop.radius,
+            color: "#0F172A",
+            weight: 2,
+            fillColor: "#0F172A",
+            fillOpacity: 0.14,
+          }
+        ).addTo(map);
+
+        const homeIcon = L.divIcon({
+          className: "custom-home-pin",
+          html: `<div style="display:flex;flex-direction:column;align-items:center;">
+            <div style="background:#0F172A;color:#fff;width:26px;height:26px;border-radius:999px;display:flex;align-items:center;justify-content:center;font-size:12px;border:2px solid #fff;box-shadow:0 4px 10px rgba(15,23,42,0.3);">🏠</div>
+            <span style="margin-top:2px;background:#fff;color:#0F172A;font-family:'Inter',sans-serif;font-size:8.5px;font-weight:800;padding:1px 5px;border-radius:4px;box-shadow:0 2px 6px rgba(0,0,0,0.15);">HOME</span>
+          </div>`,
+          iconSize: [44, 38],
+          iconAnchor: [22, 19],
+        });
+        L.marker([geofences.homeStop.lat, geofences.homeStop.lng], {
+          icon: homeIcon,
+        }).addTo(map);
+
+        const busIcon = L.divIcon({
+          className: "custom-bus-pin",
+          html: `<div style="background:#2563EB;color:#fff;font-family:'Inter',sans-serif;font-size:10.5px;font-weight:800;padding:4px 8px;border-radius:999px;border:2px solid #fff;box-shadow:0 4px 12px rgba(37,99,235,0.45);white-space:nowrap;">🚌 Bus 04</div>`,
+          iconSize: [64, 24],
+          iconAnchor: [32, 12],
+        });
+        const busMarker = L.marker([geoState.currentLat, geoState.currentLng], {
+          icon: busIcon,
+        }).addTo(map);
+
+        const trailLine = L.polyline([], {
+          color: "#2563EB",
+          weight: 4,
+          opacity: 0.9,
+        }).addTo(map);
+
+        mapInstanceRef.current = map;
+        startCircleRef.current = startCircle;
+        homeCircleRef.current = homeCircle;
+        busMarkerRef.current = busMarker;
+        trailLineRef.current = trailLine;
+
+        return () => {
+          map.remove();
+          mapInstanceRef.current = null;
+        };
+      }, []);
+
+      useEffect(() => {
+        const map = mapInstanceRef.current;
+        if (!map) return;
+
+        const handleMapClick = (e) => {
+          if (tapMode === "startFence") {
+            setGeofences((prev) => ({
+              ...prev,
+              startFence: {
+                ...prev.startFence,
+                lat: Number(e.latlng.lat.toFixed(6)),
+                lng: Number(e.latlng.lng.toFixed(6)),
+              },
+            }));
+          } else if (tapMode === "homeStop") {
+            setGeofences((prev) => ({
+              ...prev,
+              homeStop: {
+                ...prev.homeStop,
+                lat: Number(e.latlng.lat.toFixed(6)),
+                lng: Number(e.latlng.lng.toFixed(6)),
+              },
+            }));
+          }
+        };
+
+        map.on("click", handleMapClick);
+        return () => {
+          map.off("click", handleMapClick);
+        };
+      }, [tapMode, setGeofences]);
+
+      useEffect(() => {
+        if (startCircleRef.current) {
+          startCircleRef.current.setLatLng([
+            geofences.startFence.lat,
+            geofences.startFence.lng,
+          ]);
+          startCircleRef.current.setRadius(geofences.startFence.radius);
+        }
+        if (homeCircleRef.current) {
+          homeCircleRef.current.setLatLng([
+            geofences.homeStop.lat,
+            geofences.homeStop.lng,
+          ]);
+          homeCircleRef.current.setRadius(geofences.homeStop.radius);
+        }
+      }, [geofences]);
+
+      useEffect(() => {
+        if (busMarkerRef.current) {
+          busMarkerRef.current.setLatLng([
+            geoState.currentLat,
+            geoState.currentLng,
+          ]);
+        }
+        if (trailLineRef.current && Array.isArray(trailCoords)) {
+          trailLineRef.current.setLatLngs(trailCoords);
+        }
+      }, [geoState.currentLat, geoState.currentLng, trailCoords]);
+
+      const statusHeadline =
+        geoState.phase === "WAITING_FOR_FENCE"
+          ? "Bus outside start fence"
+          : geoState.phase === "ARRIVED_AT_STOP"
+          ? "Arrived at pickup stop"
+          : geoState.phase === "BOARDED_TO_SCHOOL"
+          ? "On the way to school"
+          : "On the way to your stop";
+
+      return (
+        <div className="relative h-full w-full bg-[#F8FAFC]">
+          <TopHeader
+            onBack={() => onSelectTab("home")}
+            onMenu={() => onToggleSimulation()}
+            liveStatusBadge={{
+              active: isBroadcasting || isSimulating || geoState.hasLiveFix,
+              label:
+                geoState.phase === "WAITING_FOR_FENCE"
+                  ? "OUTSIDE FENCE"
+                  : geoState.phase === "ARRIVED_AT_STOP"
+                  ? "AT HOME STOP"
+                  : `ETA ${geoState.etaMinutes} MIN`,
+            }}
+          />
+
+          <div className="relative h-full w-full overflow-hidden">
+            <div ref={mapContainerRef} className="h-full w-full" />
+
+            <div
+              className="pointer-events-none absolute left-4 right-4 z-[500] flex items-center justify-between gap-2"
+              style={{ top: `${(78 / H) * 100}%` }}
+            >
+              <span className="type-heading-bold rounded-full border border-slate-200/90 bg-white/95 px-3 py-1 text-[10px] text-[#0F172A] shadow-sm backdrop-blur-md">
+                Home: {formatDistance(geoState.distToHome)}
+              </span>
+              <span className="type-heading-bold rounded-full border border-emerald-200 bg-[#DCFCE7]/95 px-3 py-1 text-[10px] text-[#047857] shadow-sm backdrop-blur-md">
+                {Math.round(geoState.speedKmh)} km/h • {geoState.etaMinutes} min
+              </span>
+            </div>
+
+            <div
+              className="absolute left-3 right-3 z-[500] rounded-[26px] border border-white/95 bg-white/95 p-3.5 text-[#0F172A] shadow-[0_-8px_28px_rgba(15,23,42,0.14)] backdrop-blur-xl"
+              style={{ bottom: `${(82 / H) * 100}%` }}
+            >
+              <div className="flex items-start justify-between gap-2.5">
+                <div className="min-w-0 flex-1">
+                  <div className="type-heading-bold text-[15px] leading-tight text-[#0F172A]">
+                    {statusHeadline}
+                  </div>
+                  <div className="type-caption-light mt-0.5 truncate text-[11px] text-[#475569]">
+                    <span className="type-subheading-semibold uppercase text-[#1E293B]">
+                      Ramesh Sharma
+                    </span>{" "}
+                    • Bus #04 • {formatDistance(geoState.distToHome)} away
+                  </div>
+                </div>
+
+                <div className="flex shrink-0 flex-col items-center justify-center rounded-[14px] bg-[#059669] px-3 py-1.5 text-white shadow-sm">
+                  <span className="type-display-black text-[15px] leading-none">
+                    {geoState.etaMinutes}
+                  </span>
+                  <span className="type-label-medium mt-0.5 text-[9.5px] leading-none opacity-95">
+                    mins
+                  </span>
+                </div>
+              </div>
+
+              <div className="mt-2.5 rounded-[16px] border border-slate-200/70 bg-slate-50/90 px-2.5 py-2">
+                <div className="flex items-center justify-between text-[10px]">
+                  <span className="type-heading-bold text-[#1E293B]">
+                    मटियागिरी Fence: {geofences.startFence.radius}m
+                  </span>
+                  <button
+                    type="button"
+                    onClick={onPinCurrentLocationAsStart}
+                    className="type-subheading-semibold rounded-full bg-[#0F172A] px-2 py-0.5 text-[9.5px] text-white active:scale-95"
+                  >
+                    📍 Pin GPS
+                  </button>
+                </div>
+
+                <div className="mt-1 flex items-center gap-2">
+                  <input
+                    type="range"
+                    min="100"
+                    max="600"
+                    step="20"
+                    value={geofences.startFence.radius}
+                    onChange={(e) =>
+                      setGeofences((prev) => ({
+                        ...prev,
+                        startFence: {
+                          ...prev.startFence,
+                          radius: Number(e.target.value),
+                        },
+                      }))
+                    }
+                    className="h-1.5 flex-1 cursor-pointer accent-[#059669]"
+                  />
+                  <button
+                    type="button"
+                    onClick={() =>
+                      setTapMode((m) =>
+                        m === "startFence" ? "homeStop" : "startFence"
+                      )
+                    }
+                    className="type-subheading-semibold text-[9.5px] text-[#2563EB] underline"
+                  >
+                    {tapMode === "startFence" ? "Pin: Start" : "Pin: Home"}
+                  </button>
+                </div>
+              </div>
+
+              <div className="mt-2.5 flex items-center justify-between gap-2">
+                <button
+                  type="button"
+                  onClick={() => {
+                    if (deviceMode !== "bus") setDeviceMode("bus");
+                    onToggleBroadcast();
+                  }}
+                  className={`type-subheading-semibold flex-1 rounded-full py-2 text-[10.5px] text-white shadow-sm transition active:scale-95 ${
+                    isBroadcasting ? "bg-red-600" : "bg-[#059669]"
+                  }`}
+                >
+                  {isBroadcasting ? "⏹ Stop GPS" : "📡 Live GPS"}
+                </button>
+
+                <button
+                  type="button"
+                  onClick={onToggleSimulation}
+                  className={`type-subheading-semibold flex-1 rounded-full py-2 text-[10.5px] text-white shadow-sm transition active:scale-95 ${
+                    isSimulating ? "bg-amber-500" : "bg-[#0F172A]"
+                  }`}
+                >
+                  {isSimulating ? "⏸ Stop Sim" : "🛵 Sim Ride"}
+                </button>
+
+                <a
+                  href="tel:+919876543210"
+                  aria-label="Call Driver"
+                  className="flex h-[34px] w-[34px] shrink-0 items-center justify-center rounded-full bg-blue-50 text-[#2563EB] ring-1 ring-blue-200 transition hover:bg-blue-100 active:scale-95"
+                >
+                  <svg width="15" height="15" viewBox="0 0 24 24" fill="none">
+                    <path
+                      d="M6.62 10.79a15.053 15.053 0 006.59 6.59l2.2-2.2a1 1 0 011.01-.24c1.12.37 2.33.57 3.58.57a1 1 0 011 1V20a1 1 0 01-1 1C10.61 21 3 13.39 3 4a1 1 0 011-1h3.5a1 1 0 011 1c0 1.25.2 2.46.57 3.58a1 1 0 01-.24 1.01l-2.2 2.2z"
+                      fill="#2563EB"
+                    />
+                  </svg>
+                </a>
+              </div>
+
+              <div className="mt-1.5 flex items-center justify-between text-[9.5px] text-[#64748B]">
+                <span className="type-caption-light">Tap map to move pin • Home: 26.1126, 83.2941</span>
+                <button
+                  type="button"
+                  onClick={onResetTrip}
+                  className="type-subheading-semibold text-[#0F172A] underline"
+                >
+                  Reset
+                </button>
+              </div>
+            </div>
+          </div>
+
+          <BottomNavBar
+            activeTab="map"
+            onSelectTab={onSelectTab}
+            hasUnreadAlert={geoState.phase !== "WAITING_FOR_FENCE"}
+          />
+        </div>
+      );
+    }
+
+    function EasyBusApp() {
+      const [skippedToday, setSkippedToday] = useState(false);
+      const [activeTab, setActiveTab] = useState("home");
+
+      const [deviceMode, setDeviceMode] = useState("parent");
+      const [busRoomId, setBusRoomId] = useState("BUS-04");
+      const [isBroadcasting, setIsBroadcasting] = useState(false);
+      const [isSimulating, setIsSimulating] = useState(false);
+      const [gpsError, setGpsError] = useState("");
+
+      const [geofences, setGeofences] = useState(DEFAULT_GEOFENCES);
+
+      const [journeyProgress, setJourneyProgress] = useState(0);
+      const [tripTriggered, setTripTriggered] = useState(false);
+      const [arrivedAtHomeTriggered, setArrivedAtHomeTriggered] = useState(false);
+      const [trailCoords, setTrailCoords] = useState([]);
+      const [eventLogs, setEventLogs] = useState([]);
+
+      const [telemetry, setTelemetry] = useState({
+        lat: SCOOTY_TEST_WAYPOINTS[0].lat,
+        lng: SCOOTY_TEST_WAYPOINTS[0].lng,
+        speedKmh: 0,
+        hasLiveFix: false,
+      });
+
+      const watchIdRef = useRef(null);
+      const wakeLockRef = useRef(null);
+      const simIndexRef = useRef(0);
+
+      const pushEventLog = (title, message) => {
+        const now = new Date();
+        const timeStr = now.toLocaleTimeString([], {
+          hour: "2-digit",
+          minute: "2-digit",
+          second: "2-digit",
+        });
+        setEventLogs((prev) => [{ title, message, time: timeStr }, ...prev.slice(0, 19)]);
+      };
+
+      const pushLocationToSupabase = async (lat, lng, speedKmh) => {
+        if (!supabaseClient || !busRoomId) return;
+        try {
+          await supabaseClient.from("bus_locations").upsert(
+            {
+              room_id: busRoomId,
+              lat,
+              lng,
+              speed_kmh: speedKmh,
+              updated_at: new Date().toISOString(),
+            },
+            { onConflict: "room_id" }
+          );
+        } catch (e) {}
+      };
+
+      // Parent App (Phone 2): Fetch latest + subscribe to Realtime GPS updates from Supabase
+      useEffect(() => {
+        if (!supabaseClient || deviceMode !== "parent" || !busRoomId) return;
+
+        let active = true;
+
+        supabaseClient
+          .from("bus_locations")
+          .select("*")
+          .eq("room_id", busRoomId)
+          .maybeSingle()
+          .then(({ data }) => {
+            if (active && data && typeof data.lat === "number" && typeof data.lng === "number") {
+              setTelemetry({
+                lat: data.lat,
+                lng: data.lng,
+                speedKmh: Number(data.speed_kmh) || 0,
+                hasLiveFix: true,
+              });
+              setTrailCoords((prev) => [...prev.slice(-100), [data.lat, data.lng]]);
+            }
+          })
+          .catch(() => {});
+
+        const channel = supabaseClient
+          .channel(`bus-room-${busRoomId}`)
+          .on(
+            "postgres_changes",
+            {
+              event: "*",
+              schema: "public",
+              table: "bus_locations",
+              filter: `room_id=eq.${busRoomId}`,
+            },
+            (payload) => {
+              const row = payload.new;
+              if (row && typeof row.lat === "number" && typeof row.lng === "number") {
+                setTelemetry({
+                  lat: row.lat,
+                  lng: row.lng,
+                  speedKmh: Number(row.speed_kmh) || 0,
+                  hasLiveFix: true,
+                });
+                setTrailCoords((prev) => [...prev.slice(-100), [row.lat, row.lng]]);
+              }
+            }
+          )
+          .subscribe();
+
+        return () => {
+          active = false;
+          supabaseClient.removeChannel(channel);
+        };
+      }, [deviceMode, busRoomId]);
+
+      useEffect(() => {
+        if (!isBroadcasting) {
+          if (watchIdRef.current !== null && navigator.geolocation) {
+            navigator.geolocation.clearWatch(watchIdRef.current);
+            watchIdRef.current = null;
+          }
+          if (wakeLockRef.current) {
+            wakeLockRef.current.release().catch(() => {});
+            wakeLockRef.current = null;
+          }
+          return;
+        }
+
+        if (!navigator.geolocation) {
+          setGpsError("Is browser mein GPS support nahi hai.");
+          setIsBroadcasting(false);
+          return;
+        }
+
+        setGpsError("");
+        if ("wakeLock" in navigator) {
+          navigator.wakeLock
+            .request("screen")
+            .then((lock) => {
+              wakeLockRef.current = lock;
+            })
+            .catch(() => {});
+        }
+
+        watchIdRef.current = navigator.geolocation.watchPosition(
+          (pos) => {
+            const { latitude, longitude, speed } = pos.coords;
+            const speedKmh =
+              typeof speed === "number" && !isNaN(speed) && speed > 0
+                ? speed * 3.6
+                : 16;
+
+            setTelemetry({
+              lat: latitude,
+              lng: longitude,
+              speedKmh,
+              hasLiveFix: true,
+            });
+            setTrailCoords((prev) => [...prev.slice(-100), [latitude, longitude]]);
+            pushLocationToSupabase(latitude, longitude, speedKmh);
+          },
+          (err) => {
+            setGpsError(`GPS Error (${err.code}): Location permission allow karein.`);
+          },
+          {
+            enableHighAccuracy: true,
+            maximumAge: 1500,
+            timeout: 15000,
+          }
+        );
+
+        return () => {
+          if (watchIdRef.current !== null && navigator.geolocation) {
+            navigator.geolocation.clearWatch(watchIdRef.current);
+            watchIdRef.current = null;
+          }
+        };
+      }, [isBroadcasting, busRoomId]);
+
+      useEffect(() => {
+        if (!isSimulating) return;
+
+        simIndexRef.current = 0;
+        let subStep = 0;
+        const stepsPerSegment = 14;
+
+        const timer = setInterval(() => {
+          const idx = simIndexRef.current;
+          if (idx >= SCOOTY_TEST_WAYPOINTS.length - 1) {
+            setIsSimulating(false);
+            return;
+          }
+
+          const p1 = SCOOTY_TEST_WAYPOINTS[idx];
+          const p2 = SCOOTY_TEST_WAYPOINTS[idx + 1];
+          const t = subStep / stepsPerSegment;
+          const lat = p1.lat + (p2.lat - p1.lat) * t;
+          const lng = p1.lng + (p2.lng - p1.lng) * t;
+          const speedKmh = 24;
+
+          setTelemetry({
+            lat,
+            lng,
+            speedKmh,
+            hasLiveFix: true,
+          });
+          setTrailCoords((prev) => [...prev.slice(-100), [lat, lng]]);
+          pushLocationToSupabase(lat, lng, speedKmh);
+
+          subStep += 1;
+          if (subStep > stepsPerSegment) {
+            subStep = 0;
+            simIndexRef.current += 1;
+          }
+        }, 450);
+
+        return () => clearInterval(timer);
+      }, [isSimulating, busRoomId]);
+
+      const geoState = useMemo(() => {
+        const distToStartFence = getDistanceMeters(
+          telemetry.lat,
+          telemetry.lng,
+          geofences.startFence.lat,
+          geofences.startFence.lng
+        );
+        const distToHome = getDistanceMeters(
+          telemetry.lat,
+          telemetry.lng,
+          geofences.homeStop.lat,
+          geofences.homeStop.lng
+        );
+        const distToSchool = getDistanceMeters(
+          telemetry.lat,
+          telemetry.lng,
+          geofences.schoolStop.lat,
+          geofences.schoolStop.lng
+        );
+        const totalStartToHomeDist = Math.max(
+          200,
+          getDistanceMeters(
+            geofences.startFence.lat,
+            geofences.startFence.lng,
+            geofences.homeStop.lat,
+            geofences.homeStop.lng
+          )
+        );
+        const totalHomeToSchoolDist = Math.max(
+          200,
+          getDistanceMeters(
+            geofences.homeStop.lat,
+            geofences.homeStop.lng,
+            geofences.schoolStop.lat,
+            geofences.schoolStop.lng
+          )
+        );
+
+        const insideStartFence = distToStartFence <= geofences.startFence.radius;
+        const insideHomeFence = distToHome <= geofences.homeStop.radius;
+        const insideSchoolFence = distToSchool <= geofences.schoolStop.radius;
+
+        const effectiveSpeedMps =
+          telemetry.speedKmh > 3 ? (telemetry.speedKmh * 1000) / 3600 : 5.5;
+        const etaMinutes = Math.max(1, Math.ceil(distToHome / effectiveSpeedMps / 60));
+
+        let phase = "WAITING_FOR_FENCE";
+        if (arrivedAtHomeTriggered || insideHomeFence) {
+          if (insideSchoolFence) {
+            phase = "REACHED_SCHOOL";
+          } else if (
+            arrivedAtHomeTriggered &&
+            distToHome > geofences.homeStop.radius * 1.6 &&
+            distToSchool < totalHomeToSchoolDist
+          ) {
+            phase = "BOARDED_TO_SCHOOL";
+          } else {
+            phase = "ARRIVED_AT_STOP";
+          }
+        } else if (tripTriggered || insideStartFence) {
+          phase = "EN_ROUTE_TO_STOP";
+        }
+
+        return {
+          currentLat: telemetry.lat,
+          currentLng: telemetry.lng,
+          speedKmh: telemetry.speedKmh,
+          hasLiveFix: telemetry.hasLiveFix,
+          distToStartFence,
+          distToHome,
+          distToSchool,
+          totalStartToHomeDist,
+          totalHomeToSchoolDist,
+          insideStartFence,
+          insideHomeFence,
+          insideSchoolFence,
+          etaMinutes,
+          phase,
+        };
+      }, [telemetry, geofences, tripTriggered, arrivedAtHomeTriggered]);
+
+      useEffect(() => {
+        if (skippedToday) return;
+
+        if (!tripTriggered && geoState.insideStartFence) {
+          setTripTriggered(true);
+          playGeofenceChime("start");
+          pushEventLog(
+            "Start Geofence Triggered",
+            `बस मटियागिरी (${geofences.startFence.radius}m घेरे) में प्रवेश कर चुकी है। घर तक ~${geoState.etaMinutes} मिनट।`
+          );
+        }
+
+        if (tripTriggered && !arrivedAtHomeTriggered && geoState.insideHomeFence) {
+          setArrivedAtHomeTriggered(true);
+          playGeofenceChime("stop");
+          pushEventLog(
+            "Arrived at Pickup Stop",
+            "बस आपके घर के स्टॉप (26.112677, 83.294125) पर पहुंच गई है!"
+          );
+        }
+
+        if (geoState.phase === "WAITING_FOR_FENCE") {
+          setJourneyProgress(0);
+        } else if (geoState.phase === "EN_ROUTE_TO_STOP") {
+          const covered = Math.max(
+            0,
+            geoState.totalStartToHomeDist - geoState.distToHome
+          );
+          const ratio = Math.min(1, covered / geoState.totalStartToHomeDist);
+          setJourneyProgress(Number((5 + ratio * 45).toFixed(1)));
+        } else if (geoState.phase === "ARRIVED_AT_STOP") {
+          setJourneyProgress(50);
+        } else if (geoState.phase === "BOARDED_TO_SCHOOL") {
+          const coveredSchool = Math.max(
+            0,
+            geoState.totalHomeToSchoolDist - geoState.distToSchool
+          );
+          const ratio = Math.min(1, coveredSchool / geoState.totalHomeToSchoolDist);
+          setJourneyProgress(Number((55 + ratio * 40).toFixed(1)));
+        } else if (geoState.phase === "REACHED_SCHOOL") {
+          setJourneyProgress(100);
+        }
+      }, [geoState, tripTriggered, arrivedAtHomeTriggered, skippedToday, geofences]);
+
+      const handlePinCurrentLocationAsStart = () => {
+        if (!navigator.geolocation) {
+          setGpsError("GPS available nahi hai.");
+          return;
+        }
+        navigator.geolocation.getCurrentPosition(
+          (pos) => {
+            setGeofences((prev) => ({
+              ...prev,
+              startFence: {
+                ...prev.startFence,
+                lat: Number(pos.coords.latitude.toFixed(6)),
+                lng: Number(pos.coords.longitude.toFixed(6)),
+              },
+            }));
+            pushEventLog(
+              "Start Geofence Updated",
+              "मटियागिरी Start पॉइंट आपकी मौजूदा लोकेशन पर सेट कर दिया गया है।"
+            );
+          },
+          () => setGpsError("Current GPS location fetch nahi ho payi."),
+          { enableHighAccuracy: true }
+        );
+      };
+
+      const handleResetTrip = () => {
+        setIsSimulating(false);
+        setTripTriggered(false);
+        setArrivedAtHomeTriggered(false);
+        setJourneyProgress(0);
+        setTrailCoords([]);
+        setTelemetry({
+          lat: SCOOTY_TEST_WAYPOINTS[0].lat,
+          lng: SCOOTY_TEST_WAYPOINTS[0].lng,
+          speedKmh: 0,
+          hasLiveFix: false,
+        });
+      };
+
+      return (
+        <div className="flex min-h-screen w-full items-center justify-center bg-neutral-100 sm:p-4">
+          <div
+            className="relative w-full max-w-[360px] overflow-hidden bg-neutral-200 sm:rounded-[48px]"
+            style={{
+              aspectRatio: `${W} / ${H}`,
+              containerType: "inline-size",
+            }}
+          >
+            <PhoneStatusBar />
+
+            {activeTab === "home" && (
+              <HomeView
+                skippedToday={skippedToday}
+                onToggleSkip={() => setSkippedToday((prev) => !prev)}
+                onSelectTab={setActiveTab}
+                journeyProgress={journeyProgress}
+                setJourneyProgress={setJourneyProgress}
+                geoState={geoState}
+                deviceMode={deviceMode}
+                setDeviceMode={setDeviceMode}
+                isBroadcasting={isBroadcasting}
+                onToggleBroadcast={() => {
+                  setIsSimulating(false);
+                  setIsBroadcasting((prev) => !prev);
+                }}
+                isSimulating={isSimulating}
+                onToggleSimulation={() => {
+                  setIsBroadcasting(false);
+                  setIsSimulating((prev) => !prev);
+                }}
+                onResetTrip={handleResetTrip}
+                busRoomId={busRoomId}
+                setBusRoomId={setBusRoomId}
+                supabaseReady={Boolean(supabaseClient)}
+                gpsError={gpsError}
+              />
+            )}
+
+            {activeTab === "notifications" && (
+              <NoticeView
+                onSelectTab={setActiveTab}
+                eventLogs={eventLogs}
+              />
+            )}
+
+            {activeTab === "map" && (
+              <MapView
+                onSelectTab={setActiveTab}
+                geofences={geofences}
+                setGeofences={setGeofences}
+                geoState={geoState}
+                trailCoords={trailCoords}
+                isSimulating={isSimulating}
+                onToggleSimulation={() => {
+                  setIsBroadcasting(false);
+                  setIsSimulating((prev) => !prev);
+                }}
+                isBroadcasting={isBroadcasting}
+                onToggleBroadcast={() => {
+                  setIsSimulating(false);
+                  setIsBroadcasting((prev) => !prev);
+                }}
+                deviceMode={deviceMode}
+                setDeviceMode={setDeviceMode}
+                onPinCurrentLocationAsStart={handlePinCurrentLocationAsStart}
+                onResetTrip={handleResetTrip}
+              />
+            )}
+          </div>
+        </div>
+      );
+    }
+
+    try {
+      const rootEl = document.getElementById("root");
+      if (rootEl && window.ReactDOM && typeof window.ReactDOM.createRoot === "function") {
+        ReactDOM.createRoot(rootEl).render(<EasyBusApp />);
+      }
+    } catch (error) {
+      const rootEl = document.getElementById("root");
+      if (rootEl) {
+        rootEl.innerHTML =
+          "<div style='padding:24px;font-family:sans-serif;'>Unable to render EasyBus application.</div>";
+      }
+    }
   </script>
 </body>
 </html>
