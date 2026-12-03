@@ -7,7 +7,6 @@
   <meta name="description" content="EasyBus live GPS & home geofencing tracker for Atharv" />
   <link rel="icon" href="data:," />
 
-  <!-- Google Fonts: Inter fallback/weights -->
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link
@@ -15,52 +14,45 @@
     rel="stylesheet"
   />
 
-  <!-- Leaflet CSS -->
   <link
     rel="stylesheet"
     href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css"
     crossorigin=""
   />
 
-  <!-- Tailwind CSS -->
   <script src="https://cdn.tailwindcss.com"></script>
 
-  <!-- React 18 & ReactDOM 18 with automatic CDN fallback -->
   <script
     crossorigin
-    src="https://unpkg.com/react@18.3.1/umd/react.production.min.js"
-    onerror="this.onerror=null;this.src='https://cdnjs.cloudflare.com/ajax/libs/react/18.3.1/umd/react.production.min.js';"
+    src="https://cdn.jsdelivr.net/npm/react@18.3.1/umd/react.production.min.js"
+    onerror="this.onerror=null;this.src='https://unpkg.com/react@18.3.1/umd/react.production.min.js';"
   ></script>
   <script
     crossorigin
-    src="https://unpkg.com/react-dom@18.3.1/umd/react-dom.production.min.js"
-    onerror="this.onerror=null;this.src='https://cdnjs.cloudflare.com/ajax/libs/react/18.3.1/umd/react-dom.production.min.js';"
-  ></script>
-
-  <!-- Babel Standalone with automatic CDN fallback -->
-  <script
-    crossorigin
-    src="https://unpkg.com/@babel/standalone@7.25.6/babel.min.js"
-    onerror="this.onerror=null;this.src='https://cdnjs.cloudflare.com/ajax/libs/babel-standalone/7.25.6/babel.min.js';"
+    src="https://cdn.jsdelivr.net/npm/react-dom@18.3.1/umd/react-dom.production.min.js"
+    onerror="this.onerror=null;this.src='https://unpkg.com/react-dom@18.3.1/umd/react-dom.production.min.js';"
   ></script>
 
-  <!-- Leaflet JS with automatic CDN fallback -->
   <script
     crossorigin
-    src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"
-    onerror="this.onerror=null;this.src='https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.js';"
+    src="https://cdn.jsdelivr.net/npm/@babel/standalone@7.25.6/babel.min.js"
+    onerror="this.onerror=null;this.src='https://unpkg.com/@babel/standalone@7.25.6/babel.min.js';"
   ></script>
 
-  <!-- Supabase JS v2 -->
   <script
     crossorigin
-    src="https://unpkg.com/@supabase/supabase-js@2/dist/umd/supabase.min.js"
+    src="https://cdn.jsdelivr.net/npm/leaflet@1.9.4/dist/leaflet.js"
+    onerror="this.onerror=null;this.src='https://unpkg.com/leaflet@1.9.4/dist/leaflet.js';"
   ></script>
 
-  <!-- Tone.js -->
   <script
     crossorigin
-    src="https://cdnjs.cloudflare.com/ajax/libs/tone/14.8.49/Tone.js"
+    src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.min.js"
+  ></script>
+
+  <script
+    crossorigin
+    src="https://cdn.jsdelivr.net/npm/tone@14.8.49/build/Tone.js"
   ></script>
 
   <style>
@@ -295,8 +287,6 @@
     const PLACEHOLDER_AVATAR = "https://placehold.co/262x262/E5E7EB/374151?text=Atharv";
     const DRIVER_PHOTO_FALLBACK = "https://placehold.co/520x320/D1D5DB/374151?text=Driver+Photo";
 
-    // Home: 26°06'43.9"N 83°17'38.2"E -> 26.112194, 83.293944
-    // Scooty Test Point: 26°06'36.9"N 83°16'39.5"E -> 26.110250, 83.277639 (~1.64 km from Home)
     const DEFAULT_GEOFENCES = {
       scootyStartPoint: {
         name: "Scooty Test Start (26°06'36.9\"N)",
@@ -398,9 +388,8 @@
         if (navigator.vibrate) {
           navigator.vibrate(type === "stop" ? [180, 90, 260] : [140, 60, 140]);
         }
-        if (window.Tone) {
-          Tone.start().catch(() => {});
-          const synth = new Tone.Synth({
+        if (window.Tone && window.Tone.context && window.Tone.context.state === "running") {
+          const synth = new window.Tone.Synth({
             oscillator: { type: "sine" },
             envelope: { attack: 0.02, decay: 0.25, sustain: 0.1, release: 0.6 },
           }).toDestination();
@@ -1232,7 +1221,6 @@
             time: latestLiveLog ? latestLiveLog.time : "Today • Live",
             cardBg: "linear-gradient(180deg, #FEF08A 0%, #FDE047 100%)",
             stripBg: "rgba(250, 204, 21, 0.55)",
-            pinColor: "#EF4444",
             tilt: "-1.5deg",
           },
           {
@@ -1243,7 +1231,6 @@
             time: "Urgent • Today",
             cardBg: "linear-gradient(180deg, #FBCFE8 0%, #F9A8D4 100%)",
             stripBg: "rgba(244, 114, 182, 0.45)",
-            pinColor: "#8B5CF6",
             tilt: "1.8deg",
           },
           {
@@ -1254,7 +1241,6 @@
             time: "General • Info",
             cardBg: "linear-gradient(180deg, #BBF7D0 0%, #86EFAC 100%)",
             stripBg: "rgba(74, 222, 128, 0.45)",
-            pinColor: "#2563EB",
             tilt: "-0.8deg",
           },
         ],
@@ -2094,3 +2080,48 @@
 
             {activeTab === "notifications" && (
               <NoticeView onSelectTab={setActiveTab} eventLogs={eventLogs} />
+            )}
+
+            {activeTab === "map" && (
+              <MapView
+                onSelectTab={setActiveTab}
+                geofences={geofences}
+                setGeofences={setGeofences}
+                geoState={geoState}
+                plannedRoadCoords={plannedRoadCoords}
+                trailCoords={trailCoords}
+                isSimulating={isSimulating}
+                onToggleSimulation={() => {
+                  setIsBroadcasting(false);
+                  setIsSimulating((prev) => !prev);
+                }}
+                isBroadcasting={isBroadcasting}
+                onToggleBroadcast={() => {
+                  setIsSimulating(false);
+                  setIsBroadcasting((prev) => !prev);
+                }}
+                deviceMode={deviceMode}
+                setDeviceMode={setDeviceMode}
+                onResetTrip={handleResetTrip}
+              />
+            )}
+          </div>
+        </div>
+      );
+    }
+
+    try {
+      const rootEl = document.getElementById("root");
+      if (rootEl && window.ReactDOM && typeof window.ReactDOM.createRoot === "function") {
+        ReactDOM.createRoot(rootEl).render(<EasyBusApp />);
+      }
+    } catch (error) {
+      const rootEl = document.getElementById("root");
+      if (rootEl) {
+        rootEl.innerHTML =
+          "<div style='padding:24px;font-family:sans-serif;'>Unable to render EasyBus application.</div>";
+      }
+    }
+  </script>
+</body>
+</html>
