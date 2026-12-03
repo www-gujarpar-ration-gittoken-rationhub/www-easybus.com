@@ -1,0 +1,534 @@
+<!DOCTYPE html>
+<html lang="hi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>EasyBus Admin Portal - Geofence & Route Control</title>
+  <link rel="icon" href="data:," />
+
+  <link rel="preconnect" href="[https://fonts.googleapis.com](https://fonts.googleapis.com)" />
+  <link rel="preconnect" href="[https://fonts.gstatic.com](https://fonts.gstatic.com)" crossorigin />
+  <link
+    href="[https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&display=swap](https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&display=swap)"
+    rel="stylesheet"
+  />
+  <link
+    rel="stylesheet"
+    href="[https://unpkg.com/leaflet@1.9.4/dist/leaflet.css](https://unpkg.com/leaflet@1.9.4/dist/leaflet.css)"
+    crossorigin=""
+  />
+
+  <script src="[https://cdn.tailwindcss.com](https://cdn.tailwindcss.com)"></script>
+  <script
+    crossorigin
+    src="[https://unpkg.com/react@18.3.1/umd/react.production.min.js](https://unpkg.com/react@18.3.1/umd/react.production.min.js)"
+    onerror="this.onerror=null;this.src='[https://cdnjs.cloudflare.com/ajax/libs/react/18.3.1/umd/react.production.min.js](https://cdnjs.cloudflare.com/ajax/libs/react/18.3.1/umd/react.production.min.js)';"
+  ></script>
+  <script
+    crossorigin
+    src="[https://unpkg.com/react-dom@18.3.1/umd/react-dom.production.min.js](https://unpkg.com/react-dom@18.3.1/umd/react-dom.production.min.js)"
+    onerror="this.onerror=null;this.src='[https://cdnjs.cloudflare.com/ajax/libs/react/18.3.1/umd/react-dom.production.min.js](https://cdnjs.cloudflare.com/ajax/libs/react/18.3.1/umd/react-dom.production.min.js)';"
+  ></script>
+  <script
+    crossorigin
+    src="[https://unpkg.com/@babel/standalone@7.25.6/babel.min.js](https://unpkg.com/@babel/standalone@7.25.6/babel.min.js)"
+    onerror="this.onerror=null;this.src='[https://cdnjs.cloudflare.com/ajax/libs/babel-standalone/7.25.6/babel.min.js](https://cdnjs.cloudflare.com/ajax/libs/babel-standalone/7.25.6/babel.min.js)';"
+  ></script>
+  <script
+    crossorigin
+    src="[https://unpkg.com/leaflet@1.9.4/dist/leaflet.js](https://unpkg.com/leaflet@1.9.4/dist/leaflet.js)"
+  ></script>
+  <script
+    crossorigin
+    src="[https://unpkg.com/@supabase/supabase-js@2/dist/umd/supabase.min.js](https://unpkg.com/@supabase/supabase-js@2/dist/umd/supabase.min.js)"
+  ></script>
+
+  <style>
+    @font-face {
+      font-family: 'Coolvetica';
+      src: url('./Coolvetica Rg.otf') format('opentype');
+      font-weight: normal;
+      font-style: normal;
+      font-display: swap;
+    }
+    * {
+      box-sizing: border-box;
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+    }
+    body {
+      min-height: 100vh;
+      background-color: #DCE5F4;
+      background-image:
+        radial-gradient(circle at 12% 16%, rgba(164, 194, 228, 0.85) 0%, transparent 52%),
+        radial-gradient(circle at 86% 22%, rgba(212, 196, 238, 0.78) 0%, transparent 55%),
+        radial-gradient(circle at 90% 62%, rgba(246, 198, 224, 0.75) 0%, transparent 52%),
+        linear-gradient(160deg, #B6CCE6 0%, #D8D2EE 44%, #F2DCE8 78%, #E7ECF7 100%);
+    }
+    .glass-card {
+      background: rgba(255, 255, 255, 0.82);
+      backdrop-filter: blur(22px) saturate(175%);
+      -webkit-backdrop-filter: blur(22px) saturate(175%);
+      border: 1px solid rgba(255, 255, 255, 0.92);
+      box-shadow: 0 14px 36px rgba(15, 23, 42, 0.1);
+    }
+    .brand-title {
+      font-family: 'Coolvetica', 'Inter', sans-serif;
+    }
+    .capsule-btn {
+      background: linear-gradient(90deg, #4A0D4E 0%, #9D174D 38%, #DB2777 72%, #A855F7 100%);
+    }
+  </style>
+</head>
+<body class="p-4 sm:p-6">
+  <div id="root"></div>
+
+  <script type="text/babel">
+    const { useState, useEffect, useRef } = React;
+
+    // Admin Portal Password (अपनी पसंद का पासवर्ड यहाँ बदल सकते हैं)
+    const ADMIN_PASSWORD = "easybus123";
+
+    const SUPABASE_URL = "[https://mvjbgzrpsnhfbpfibwev.supabase.co](https://mvjbgzrpsnhfbpfibwev.supabase.co)";
+    const SUPABASE_ANON_KEY = "sb_publishable_KdMseonH-ABdQpBJ79Ymiw_9eGSjhUJ";
+    const supabaseClient =
+      window.supabase && typeof window.supabase.createClient === "function"
+        ? window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY)
+        : null;
+
+    function AdminPortal() {
+      const [unlocked, setUnlocked] = useState(
+        () => sessionStorage.getItem("easybus_admin_unlocked") === "1"
+      );
+      const [passwordInput, setPasswordInput] = useState("");
+      const [authError, setAuthError] = useState("");
+
+      const [roomId, setRoomId] = useState("BUS-04");
+      const [homeLat, setHomeLat] = useState("26.112194");
+      const [homeLng, setHomeLng] = useState("83.293944");
+      const [schoolLat, setSchoolLat] = useState("26.103500");
+      const [schoolLng, setSchoolLng] = useState("83.297500");
+      const [fenceKm, setFenceKm] = useState(1.4);
+      const [tapTarget, setTapTarget] = useState("home");
+
+      const [saving, setSaving] = useState(false);
+      const [statusMsg, setStatusMsg] = useState("");
+      const [liveBus, setLiveBus] = useState(null);
+
+      const mapRef = useRef(null);
+      const mapInstanceRef = useRef(null);
+      const circleRef = useRef(null);
+      const homePinRef = useRef(null);
+      const schoolPinRef = useRef(null);
+      const busPinRef = useRef(null);
+
+      const handleUnlock = (e) => {
+        e.preventDefault();
+        if (passwordInput === ADMIN_PASSWORD) {
+          sessionStorage.setItem("easybus_admin_unlocked", "1");
+          setUnlocked(true);
+          setAuthError("");
+        } else {
+          setAuthError("गलत पासवर्ड! कृपया सही Admin Password डालें।");
+        }
+      };
+
+      // Load existing settings & live bus telemetry
+      useEffect(() => {
+        if (!unlocked || !supabaseClient) return;
+
+        supabaseClient
+          .from("bus_settings")
+          .select("*")
+          .eq("room_id", roomId)
+          .maybeSingle()
+          .then(({ data }) => {
+            if (data) {
+              setHomeLat(String(data.home_lat));
+              setHomeLng(String(data.home_lng));
+              setSchoolLat(String(data.school_lat));
+              setSchoolLng(String(data.school_lng));
+              setFenceKm(Number((data.fence_radius_m / 1000).toFixed(2)));
+            }
+          });
+
+        supabaseClient
+          .from("bus_locations")
+          .select("*")
+          .eq("room_id", roomId)
+          .maybeSingle()
+          .then(({ data }) => {
+            if (data) setLiveBus(data);
+          });
+
+        const ch = supabaseClient
+          .channel(`admin-live-${roomId}`)
+          .on(
+            "postgres_changes",
+            { event: "*", schema: "public", table: "bus_locations", filter: `room_id=eq.${roomId}` },
+            (payload) => setLiveBus(payload.new)
+          )
+          .subscribe();
+
+        return () => supabaseClient.removeChannel(ch);
+      }, [unlocked, roomId]);
+
+      // Initialize Admin Preview Map
+      useEffect(() => {
+        if (!unlocked || !mapRef.current || mapInstanceRef.current || !window.L) return;
+
+        const L = window.L;
+        const hLat = parseFloat(homeLat) || 26.112194;
+        const hLng = parseFloat(homeLng) || 83.293944;
+        const sLat = parseFloat(schoolLat) || 26.1035;
+        const sLng = parseFloat(schoolLng) || 83.2975;
+
+        const map = L.map(mapRef.current, { center: [hLat, hLng], zoom: 14 });
+        L.tileLayer("https://{s}[.basemaps.cartocdn.com/light_all/](https://.basemaps.cartocdn.com/light_all/){z}/{x}/{y}{r}.png", {
+          maxZoom: 19,
+          attribution: "© OSM © CARTO",
+        }).addTo(map);
+
+        const circle = L.circle([hLat, hLng], {
+          radius: fenceKm * 1000,
+          color: "#1D4ED8",
+          weight: 2,
+          dashArray: "6,6",
+          fillColor: "#3B82F6",
+          fillOpacity: 0.12,
+        }).addTo(map);
+
+        const homePin = L.marker([hLat, hLng]).addTo(map).bindPopup("🏠 Home Stop");
+        const schoolPin = L.marker([sLat, sLng]).addTo(map).bindPopup("🏫 Cross Valley School");
+
+        mapInstanceRef.current = map;
+        circleRef.current = circle;
+        homePinRef.current = homePin;
+        schoolPinRef.current = schoolPin;
+
+        return () => {
+          map.remove();
+          mapInstanceRef.current = null;
+        };
+      }, [unlocked]);
+
+      useEffect(() => {
+        const map = mapInstanceRef.current;
+        if (!map) return;
+        const onClick = (e) => {
+          if (tapTarget === "home") {
+            setHomeLat(e.latlng.lat.toFixed(6));
+            setHomeLng(e.latlng.lng.toFixed(6));
+          } else {
+            setSchoolLat(e.latlng.lat.toFixed(6));
+            setSchoolLng(e.latlng.lng.toFixed(6));
+          }
+        };
+        map.on("click", onClick);
+        return () => map.off("click", onClick);
+      }, [tapTarget]);
+
+      useEffect(() => {
+        const hLat = parseFloat(homeLat);
+        const hLng = parseFloat(homeLng);
+        const sLat = parseFloat(schoolLat);
+        const sLng = parseFloat(schoolLng);
+
+        if (circleRef.current && !isNaN(hLat) && !isNaN(hLng)) {
+          circleRef.current.setLatLng([hLat, hLng]);
+          circleRef.current.setRadius(fenceKm * 1000);
+        }
+        if (homePinRef.current && !isNaN(hLat) && !isNaN(hLng)) {
+          homePinRef.current.setLatLng([hLat, hLng]);
+        }
+        if (schoolPinRef.current && !isNaN(sLat) && !isNaN(sLng)) {
+          schoolPinRef.current.setLatLng([sLat, sLng]);
+        }
+      }, [homeLat, homeLng, schoolLat, schoolLng, fenceKm]);
+
+      useEffect(() => {
+        if (!mapInstanceRef.current || !liveBus || !window.L) return;
+        if (!busPinRef.current) {
+          busPinRef.current = window.L.circleMarker([liveBus.lat, liveBus.lng], {
+            radius: 8,
+            color: "#fff",
+            weight: 2,
+            fillColor: "#16A34A",
+            fillOpacity: 1,
+          }).addTo(mapInstanceRef.current);
+        } else {
+          busPinRef.current.setLatLng([liveBus.lat, liveBus.lng]);
+        }
+      }, [liveBus]);
+
+      const handleSaveToSupabase = async () => {
+        if (!supabaseClient) {
+          setStatusMsg("Supabase client ready nahi hai.");
+          return;
+        }
+        setSaving(true);
+        setStatusMsg("");
+        try {
+          const { error } = await supabaseClient.from("bus_settings").upsert(
+            {
+              room_id: roomId,
+              home_lat: parseFloat(homeLat),
+              home_lng: parseFloat(homeLng),
+              school_lat: parseFloat(schoolLat),
+              school_lng: parseFloat(schoolLng),
+              fence_radius_m: Math.round(fenceKm * 1000),
+              updated_at: new Date().toISOString(),
+            },
+            { onConflict: "room_id" }
+          );
+          if (error) throw error;
+          setStatusMsg("✅ Saved! Parent & Bus apps par turant update ho gaya.");
+        } catch (err) {
+          setStatusMsg(`❌ Error: ${err.message || "bus_settings SQL run karein"}`);
+        } finally {
+          setSaving(false);
+        }
+      };
+
+      const useCurrentGpsForHome = () => {
+        if (!navigator.geolocation) return;
+        navigator.geolocation.getCurrentPosition((pos) => {
+          setHomeLat(pos.coords.latitude.toFixed(6));
+          setHomeLng(pos.coords.longitude.toFixed(6));
+        });
+      };
+
+      if (!unlocked) {
+        return (
+          <div className="mx-auto mt-16 max-w-sm rounded-[32px] p-6 glass-card">
+            <div className="text-center">
+              <div className="mx-auto flex h-12 w-12 items-center justify-center rounded-full bg-slate-900 text-xl text-white">
+                🔐
+              </div>
+              <h1 className="brand-title mt-3 text-3xl text-slate-900">EasyBus Admin</h1>
+              <p className="mt-1 text-xs text-slate-500">
+                Geofence Border aur Coordinates control karne ke liye password daalein
+              </p>
+            </div>
+
+            <form onSubmit={handleUnlock} className="mt-5 space-y-3">
+              <input
+                type="password"
+                placeholder="Enter Admin Password"
+                value={passwordInput}
+                onChange={(e) => setPasswordInput(e.target.value)}
+                className="w-full rounded-2xl border border-slate-300 bg-white px-4 py-3 text-sm font-medium text-slate-900 focus:border-slate-900 focus:outline-none"
+              />
+              {authError && (
+                <div className="rounded-xl bg-red-50 px-3 py-2 text-xs font-medium text-red-700">
+                  {authError}
+                </div>
+              )}
+              <button
+                type="submit"
+                className="capsule-btn w-full rounded-full py-3 text-sm font-bold text-white shadow-lg transition hover:brightness-105"
+              >
+                Unlock Admin Portal
+              </button>
+            </form>
+
+            <div className="mt-4 text-center">
+              <a href="./index.html" className="text-xs font-semibold text-slate-600 underline">
+                ← Back to Parent / Bus App
+              </a>
+            </div>
+          </div>
+        );
+      }
+
+      return (
+        <div className="mx-auto max-w-4xl space-y-4">
+          <div className="flex flex-wrap items-center justify-between gap-3 rounded-[28px] px-5 py-4 glass-card">
+            <div>
+              <h1 className="brand-title text-2xl text-slate-900">EasyBus Admin Control</h1>
+              <p className="text-xs text-slate-500">
+                Home-Centered Geofence & Live Coordinates • Room: <b>{roomId}</b>
+              </p>
+            </div>
+            <div className="flex items-center gap-2">
+              <a
+                href="./index.html"
+                className="rounded-full bg-white px-4 py-2 text-xs font-bold text-slate-800 shadow-sm"
+              >
+                📱 Open App
+              </a>
+              <button
+                type="button"
+                onClick={() => {
+                  sessionStorage.removeItem("easybus_admin_unlocked");
+                  setUnlocked(false);
+                }}
+                className="rounded-full bg-slate-900 px-4 py-2 text-xs font-bold text-white"
+              >
+                Lock
+              </button>
+            </div>
+          </div>
+
+          <div className="grid gap-4 md:grid-cols-2">
+            {/* Controls Column */}
+            <div className="space-y-4 rounded-[28px] p-5 glass-card">
+              <div>
+                <label className="text-xs font-bold text-slate-700">Bus Room ID</label>
+                <input
+                  type="text"
+                  value={roomId}
+                  onChange={(e) => setRoomId(e.target.value.toUpperCase())}
+                  className="mt-1 w-full rounded-xl border border-slate-300 bg-white px-3 py-2 text-sm font-bold text-slate-900"
+                />
+              </div>
+
+              {/* Geofence Border Radius in KM */}
+              <div className="rounded-2xl bg-blue-50/80 p-3.5">
+                <div className="flex items-center justify-between">
+                  <span className="text-xs font-bold text-slate-900">
+                    Home Geofence Border Radius
+                  </span>
+                  <span className="rounded-full bg-blue-600 px-2.5 py-0.5 text-xs font-extrabold text-white">
+                    {fenceKm} km ({Math.round(fenceKm * 1000)} m)
+                  </span>
+                </div>
+                <input
+                  type="range"
+                  min="0.5"
+                  max="6"
+                  step="0.1"
+                  value={fenceKm}
+                  onChange={(e) => setFenceKm(parseFloat(e.target.value))}
+                  className="mt-2 h-2 w-full cursor-pointer accent-blue-600"
+                />
+                <p className="mt-1 text-[11px] text-slate-600">
+                  जब भी बस इस {fenceKm} km घेरे में घुसेगी, तभी Parent को अलर्ट जाएगा।
+                </p>
+              </div>
+
+              {/* Home Coordinates */}
+              <div className="space-y-2 rounded-2xl bg-white/80 p-3.5">
+                <div className="flex items-center justify-between">
+                  <span className="text-xs font-bold text-slate-900">🏠 Home Stop Coordinates</span>
+                  <button
+                    type="button"
+                    onClick={useCurrentGpsForHome}
+                    className="rounded-full bg-slate-900 px-2.5 py-1 text-[10px] font-bold text-white"
+                  >
+                    📍 Use My GPS
+                  </button>
+                </div>
+                <div className="grid grid-cols-2 gap-2">
+                  <div>
+                    <span className="text-[10px] font-semibold text-slate-500">Latitude</span>
+                    <input
+                      type="text"
+                      value={homeLat}
+                      onChange={(e) => setHomeLat(e.target.value)}
+                      className="w-full rounded-xl border border-slate-300 bg-white px-3 py-1.5 text-xs font-bold"
+                    />
+                  </div>
+                  <div>
+                    <span className="text-[10px] font-semibold text-slate-500">Longitude</span>
+                    <input
+                      type="text"
+                      value={homeLng}
+                      onChange={(e) => setHomeLng(e.target.value)}
+                      className="w-full rounded-xl border border-slate-300 bg-white px-3 py-1.5 text-xs font-bold"
+                    />
+                  </div>
+                </div>
+              </div>
+
+              {/* School Coordinates */}
+              <div className="space-y-2 rounded-2xl bg-white/80 p-3.5">
+                <span className="text-xs font-bold text-slate-900">
+                  🏫 Cross Valley International School
+                </span>
+                <div className="grid grid-cols-2 gap-2">
+                  <div>
+                    <span className="text-[10px] font-semibold text-slate-500">Latitude</span>
+                    <input
+                      type="text"
+                      value={schoolLat}
+                      onChange={(e) => setSchoolLat(e.target.value)}
+                      className="w-full rounded-xl border border-slate-300 bg-white px-3 py-1.5 text-xs font-bold"
+                    />
+                  </div>
+                  <div>
+                    <span className="text-[10px] font-semibold text-slate-500">Longitude</span>
+                    <input
+                      type="text"
+                      value={schoolLng}
+                      onChange={(e) => setSchoolLng(e.target.value)}
+                      className="w-full rounded-xl border border-slate-300 bg-white px-3 py-1.5 text-xs font-bold"
+                    />
+                  </div>
+                </div>
+              </div>
+
+              <button
+                type="button"
+                disabled={saving}
+                onClick={handleSaveToSupabase}
+                className="capsule-btn w-full rounded-full py-3 text-sm font-bold text-white shadow-md transition hover:brightness-105 disabled:opacity-50"
+              >
+                {saving ? "Saving..." : "💾 Save & Sync to Live App"}
+              </button>
+
+              {statusMsg && (
+                <div className="rounded-xl bg-white px-3 py-2 text-xs font-semibold text-slate-800 shadow-sm">
+                  {statusMsg}
+                </div>
+              )}
+            </div>
+
+            {/* Interactive Map Preview */}
+            <div className="flex flex-col justify-between rounded-[28px] p-4 glass-card">
+              <div className="mb-2 flex items-center justify-between">
+                <span className="text-xs font-bold text-slate-800">
+                  Tap Map to Move Pin:
+                </span>
+                <div className="flex gap-1.5">
+                  <button
+                    type="button"
+                    onClick={() => setTapTarget("home")}
+                    className={`rounded-full px-3 py-1 text-[11px] font-bold ${
+                      tapTarget === "home" ? "bg-slate-900 text-white" : "bg-white text-slate-700"
+                    }`}
+                  >
+                    🏠 Home
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => setTapTarget("school")}
+                    className={`rounded-full px-3 py-1 text-[11px] font-bold ${
+                      tapTarget === "school" ? "bg-slate-900 text-white" : "bg-white text-slate-700"
+                    }`}
+                  >
+                    🏫 School
+                  </button>
+                </div>
+              </div>
+
+              <div ref={mapRef} className="h-[340px] w-full overflow-hidden rounded-2xl border border-white" />
+
+              <div className="mt-2.5 flex items-center justify-between text-[11px] text-slate-600">
+                <span>
+                  Live Bus:{" "}
+                  <b>
+                    {liveBus ? `${liveBus.lat.toFixed(5)}, ${liveBus.lng.toFixed(5)}` : "Waiting..."}
+                  </b>
+                </span>
+                <span>Password: <b>{ADMIN_PASSWORD}</b></span>
+              </div>
+            </div>
+          </div>
+        </div>
+      );
+    }
+
+    ReactDOM.createRoot(document.getElementById("root")).render(<AdminPortal />);
+  </script>
+</body>
+</html>
