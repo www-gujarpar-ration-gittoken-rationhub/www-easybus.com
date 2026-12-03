@@ -232,15 +232,15 @@
 
     .leaflet-container {
       font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif !important;
-      background: #F4F6F8 !important;
+      background: #E8EEF5 !important;
       z-index: 1;
     }
-    .clean-positron-tiles {
-      filter: contrast(1.04) brightness(1.02) saturate(0.85);
+    .clean-osm-tiles {
+      filter: contrast(1.02) brightness(1.01) saturate(0.95);
     }
     .leaflet-control-attribution {
       font-size: 9px !important;
-      background: rgba(255, 255, 255, 0.65) !important;
+      background: rgba(255, 255, 255, 0.75) !important;
       backdrop-filter: blur(6px);
       border-radius: 6px 0 0 0;
     }
@@ -251,7 +251,7 @@
       box-shadow: 0 4px 12px rgba(15, 23, 42, 0.12) !important;
     }
     .leaflet-control-zoom a {
-      background: rgba(255, 255, 255, 0.82) !important;
+      background: rgba(255, 255, 255, 0.85) !important;
       color: #0f172a !important;
       width: 28px !important;
       height: 28px !important;
@@ -463,7 +463,7 @@
 
           {liveStatusBadge && (
             <div
-              className="absolute z-20 flex items-center gap-1.5 rounded-full border border-white/75 bg-white/75 px-2.5 py-0.5 backdrop-blur-xl shadow-[inset_0_1px_1px_rgba(255,255,255,0.85),0_4px_12px_rgba(15,23,42,0.08)]"
+              className="absolute z-20 flex items-center gap-1.5 rounded-full border border-white/75 bg-white/80 px-2.5 py-0.5 backdrop-blur-xl shadow-[inset_0_1px_1px_rgba(255,255,255,0.85),0_4px_12px_rgba(15,23,42,0.08)]"
               style={{
                 left: "50%",
                 top: `${(25 / H) * 100}%`,
@@ -1368,19 +1368,11 @@
         });
 
         L.tileLayer(
-          "https://{s}.basemaps.cartocdn.com/light_nolabels/{z}/{x}/{y}{r}.png",
+          "https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png",
           {
             maxZoom: 19,
-            className: "clean-positron-tiles",
-            attribution: "© OSM © CARTO",
-          }
-        ).addTo(map);
-
-        L.tileLayer(
-          "https://{s}.basemaps.cartocdn.com/light_only_labels/{z}/{x}/{y}{r}.png",
-          {
-            maxZoom: 19,
-            opacity: 0.78,
+            className: "clean-osm-tiles",
+            attribution: "© OpenStreetMap contributors",
           }
         ).addTo(map);
 
@@ -1389,10 +1381,10 @@
           {
             radius: geofences.homeStop.outerFenceRadius,
             color: "#1D4ED8",
-            weight: 2,
+            weight: 2.5,
             dashArray: "6, 6",
             fillColor: "#3B82F6",
-            fillOpacity: 0.09,
+            fillOpacity: 0.12,
           }
         ).addTo(map);
 
@@ -1401,9 +1393,9 @@
           {
             radius: geofences.homeStop.arrivalRadius,
             color: "#0F172A",
-            weight: 1.5,
+            weight: 2,
             fillColor: "#0F172A",
-            fillOpacity: 0.14,
+            fillOpacity: 0.18,
           }
         ).addTo(map);
 
